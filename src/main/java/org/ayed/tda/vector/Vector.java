@@ -10,7 +10,9 @@ public class Vector<T> {
      */
     @SuppressWarnings("unchecked")
     public Vector() {
-        // Implementar.
+    	this.tamanioFisico = 25;
+        this.tamanioLogico = 0;
+        this.datos = (T[]) new Object[tamanioFisico];
     }
 
     /**
@@ -22,7 +24,17 @@ public class Vector<T> {
      */
     @SuppressWarnings("unchecked")
     public Vector(Vector<T> vector) {
-        // Implementar.
+    	if (vector ==  null) {
+        	throw new ExcepcionVector("El tamaño del vector no puede ser nulo.");
+        }
+        
+        this.tamanioFisico = vector.tamanioFisico;
+        this.tamanioLogico = vector.tamanioLogico;
+        this.datos = (T[]) new Object[tamanioFisico];
+        
+        for (int i = 0; i < tamanioLogico; i++) {
+        	this.datos[i] = vector.datos[i];
+        }
     }
 
     /**
@@ -31,9 +43,32 @@ public class Vector<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+    	if (tamanioLogico >= tamanioFisico) {
+        	aumentarTamanioVector();
+        }
+             
+        datos[tamanioLogico] = dato;
+        
+        tamanioLogico++;
     }
 
+    /**
+     * Aumenta el tamaño del vector.
+     */
+    private void aumentarTamanioVector() {
+    	int nuevoTamanio = tamanioFisico * 2 + 1;
+    	
+    	T[] copiaDatos = (T[]) new Object[nuevoTamanio];
+    	
+    	for (int i = 0; i < tamanioLogico; i++) {
+    		copiaDatos[i] = datos[i];
+    	}
+    	
+    	datos = copiaDatos;
+    	
+    	tamanioFisico = nuevoTamanio;
+    }
+    
     /**
      * Agrega un dato al vector en el índice indicado.
      * <p>
@@ -53,7 +88,26 @@ public class Vector<T> {
      * @throws ExcepcionVector si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        // Implementar.
+    	if (indice < 0) {
+        	throw new ExcepcionVector("El indice es menor a 0.");
+        } else if (indice > tamanioLogico) {
+        	throw new ExcepcionVector("El indice es mayor al tamaño del vector.");
+        }
+    	
+        if (tamanioLogico >= tamanioFisico) {
+        	aumentarTamanioVector();
+        }
+        
+        int i = tamanioLogico;
+        
+        while (i > indice) {
+        	datos[i] = datos[i - 1];
+        	i--;
+        }
+        
+        datos[indice] = dato;
+        
+        tamanioLogico++;
     }
 
     /**
@@ -63,8 +117,17 @@ public class Vector<T> {
      * @throws ExcepcionVector si el vector está vacío.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+    	if (tamanioLogico == 0) {
+        	throw new ExcepcionVector("El vector esta vacio.");
+        }
+        
+        T valorEliminado = datos[tamanioLogico - 1];
+        
+        tamanioLogico--;
+        
+        reducirTamanioVector();
+        
+        return valorEliminado;
     }
 
     /**
@@ -87,9 +150,50 @@ public class Vector<T> {
      *                         o si el índice no es válido.
      */
     public T eliminar(int indice) {
-        // Implementar.
-        return (T) new Object();
+    	if (tamanioLogico == 0) {
+        	throw new ExcepcionVector("El vector esta vacio.");
+        }
+    	
+    	if (indice < 0) {
+        	throw new ExcepcionVector("El indice es menor a 0.");
+        } else if (indice >= tamanioLogico) {
+        	throw new ExcepcionVector("El indice es mayor o igual al tamaño del vector.");
+        }
+    	
+        T valorEliminado = datos[indice];
+        
+        for (int i = indice; i < tamanioLogico - 1; i++) {
+        	datos[i] = datos[i + 1];
+        }
+        
+        tamanioLogico--;
+        
+        reducirTamanioVector();
+        
+        return valorEliminado;
     }
+    
+    /**
+     * Reduce el tamaño del vector si el tamaño lógico es la cuarta parte del tamaño físico.
+     * Como se parte de un vector de 25 elementos, se comprueba que sea mayor a dicho número el tamaño lógico.
+     */
+    @SuppressWarnings("unchecked")
+    private void reducirTamanioVector() {
+        if (tamanioFisico > 25) {
+        	if (tamanioLogico <= tamanioFisico / 4) {
+        		int nuevoTamanio = tamanioFisico / 2;
+        		T[] copiaDatos = (T[]) new Object[nuevoTamanio];
+
+        		for (int i = 0; i < tamanioLogico; i++) {
+        			copiaDatos[i] = datos[i];
+        		}
+
+        		datos = copiaDatos;
+        		tamanioFisico = nuevoTamanio;
+        	}
+        }
+    }
+       
 
     /**
      * Obtiene el dato del vector en el índice indicado.
@@ -101,8 +205,15 @@ public class Vector<T> {
      * @throws ExcepcionVector si el índice no es válido.
      */
     public T dato(int indice) {
-        // Implementar.
-        return (T) new Object();
+    	if (indice < 0) {
+        	throw new ExcepcionVector("El indice es menor a 0.");
+        } else if (indice >= tamanioLogico) {
+        	throw new ExcepcionVector("El indice es mayor o igual al tamaño del vector.");
+        }
+    	
+    	T valor = datos[indice];
+    	
+    	return valor;
     }
 
     /**
@@ -115,7 +226,13 @@ public class Vector<T> {
      * @throws ExcepcionVector si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        // Implementar.
+    	if (indice < 0) {
+        	throw new ExcepcionVector("El indice es menor a 0.");
+        } else if (indice >= tamanioLogico) {
+        	throw new ExcepcionVector("El indice es mayor o igual al tamaño del vector.");
+        }
+    	
+    	datos[indice] = dato;
     }
 
     /**
@@ -124,8 +241,7 @@ public class Vector<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+    	return tamanioLogico;
     }
 
     /**
@@ -137,7 +253,7 @@ public class Vector<T> {
      * @return el tamaño máximo del vector.
      */
     public int tamanioMaximo() {
-        return tamanioFisico;
+    	return tamanioLogico;
     }
 
     /**
@@ -146,7 +262,12 @@ public class Vector<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+    	boolean vacio = false;
+        
+    	if(tamanioLogico == 0) {
+    		vacio = true;
+    	}
+    	
+    	return vacio;
     }
 }
