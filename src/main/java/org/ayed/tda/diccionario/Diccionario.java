@@ -21,8 +21,7 @@ import org.ayed.tda.vector.VectorEstatico;
  */
 public class Diccionario<C, V> {
     private VectorEstatico<Lista<Tupla<C, V>>> datos;
-    // Completar con un valor apropiado según la teoría.
-    private static final double FACTOR_DEFAULT = 0;
+    private static final double FACTOR_DEFAULT = 0.8;
     private double factorDeCarga;
     private int tamanioTabla;
     private int cantidadDatos;
@@ -62,8 +61,67 @@ public class Diccionario<C, V> {
      * @return el tamaño de la tabla.
      */
     private int calcularTamanioTabla(int tamanio) {
-        // Implementar.
-        return 0;
+        double tamanioTablaNoPrimoDecimal;
+
+        if (factorDeCarga != FACTOR_DEFAULT) {
+            tamanioTablaNoPrimoDecimal = ((double) tamanio / factorDeCarga);
+        }
+        else{
+            tamanioTablaNoPrimoDecimal = ((double) tamanio / FACTOR_DEFAULT);
+        }
+        int tamaioTablaNoPrimo = (int) Math.ceil(tamanioTablaNoPrimoDecimal);
+        int tamanioTablaPrimo;
+
+        if (esPrimo(tamaioTablaNoPrimo) == true){
+            tamanioTablaPrimo = tamaioTablaNoPrimo;
+        }
+        else{
+            tamanioTablaPrimo = primoSuperiorMasCercano(tamaioTablaNoPrimo);
+        }
+
+        return tamanioTablaPrimo;
+    }
+    
+    /**
+     * Verifica si un numero es primo o no.
+     * 
+     * @param numero 	Numero a chequar si es perimo
+     * @return Devuelve true si el numero es primo y false sino.
+     */
+    private boolean esPrimo(int numero) {
+        boolean esPrimo = true;
+        int contador = 2;
+
+        if (numero == 1){
+            esPrimo = false;
+        }
+
+        while (esPrimo == true && contador < numero){
+            if (numero % contador == 0){
+                esPrimo = false;
+            }
+            else{
+                contador++;
+            }
+        }
+
+        return esPrimo;
+    }
+    
+    /**
+     * Obtiene el numero primo superior mas cercano del numero que recibe por parametro.
+     * 
+     * @param numero 	Número no primo de referencia
+     * @return Devuelve el primo superior mas cercano al numero recibido
+     */
+    private int primoSuperiorMasCercano(int numero) {
+        int primoPosterior = numero + 1;
+
+        while (!esPrimo(primoPosterior)) {
+            primoPosterior++;
+        }
+
+        return primoPosterior;
     }
 
     /**
@@ -81,7 +139,19 @@ public class Diccionario<C, V> {
      *                              de carga no es válido.
      */
     public Diccionario(int tamanio, double factorDeCarga) {
-        // Implementar.
+        if (tamanio < 0) {
+            throw new ExcepcionDiccionario("El tamaño debe ser positivo");
+        }
+        if (factorDeCarga < 0 || factorDeCarga > 1) {
+            throw new ExcepcionDiccionario("El factor de carga debe estar entre 0 y 1");
+        }
+        this.cantidadDatos = 0;
+        this.factorDeCarga = factorDeCarga;
+        this.tamanioTabla = calcularTamanioTabla(tamanio);
+        datos = new VectorEstatico<>(tamanioTabla);
+        for (int i = 0; i < tamanioTabla; i++){
+            datos.agregar(new Lista<>(), i);
+        }
     }
 
     /**
@@ -92,7 +162,16 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el tamaño no es válido.
      */
     public Diccionario(int tamanio) {
-        this(tamanio, FACTOR_DEFAULT);
+        if (tamanio < 0) {
+            throw new ExcepcionDiccionario("El tamaño debe ser positivo");
+        }
+        this.cantidadDatos = 0;
+        this.factorDeCarga = FACTOR_DEFAULT;
+        this.tamanioTabla = calcularTamanioTabla(tamanio);
+        datos = new VectorEstatico<>(tamanioTabla);
+        for (int i = 0; i < tamanioTabla; i++){
+            datos.agregar(new Lista<>(), i);
+        }
     }
 
     /**
@@ -123,8 +202,28 @@ public class Diccionario<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // Implementar.
-        return (V) new Object();
+        boolean insertado = false;
+        V valorAnterior = null;
+        Tupla<C, V> tuplaAgregar = new Tupla<>(clave, valor);
+        int posicion = obtenerIndice(clave);
+        int contadorLista = 0;
+
+        while (insertado == false && contadorLista < datos.dato(posicion).tamanio()) {
+            if (datos.dato(posicion).dato(contadorLista).clave() == clave){
+                valorAnterior = datos.dato(posicion).dato(contadorLista).valor();
+                datos.dato(posicion).modificarDato(tuplaAgregar, contadorLista);
+                insertado = true;
+            }
+            else{
+                contadorLista++;
+            }
+        }
+        if (insertado == false) {
+            datos.dato(posicion).agregar(tuplaAgregar);
+            cantidadDatos++;
+            insertado = true;
+        }
+        return valorAnterior;
     }
 
     /**
@@ -140,8 +239,23 @@ public class Diccionario<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // Implementar.
-        return (V) new Object();
+        boolean eliminado = false;
+        V valorEliminado = null;
+        int posicion = obtenerIndice(clave);
+        int contadorLista = 0;
+
+        while (eliminado == false && contadorLista < datos.dato(posicion).tamanio()) {
+            if (datos.dato(posicion).dato(contadorLista).clave() == clave){
+                valorEliminado = datos.dato(posicion).dato(contadorLista).valor();
+                datos.dato(posicion).eliminar(contadorLista);
+                cantidadDatos--;
+                eliminado = true;
+            }
+            else{
+                contadorLista++;
+            }
+        }
+        return valorEliminado;
     }
 
     /**
@@ -153,8 +267,21 @@ public class Diccionario<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // Implementar.
-        return (V) new Object();
+        boolean encontrado = false;
+        V valorBuscado = null;
+        int posicion = obtenerIndice(clave);
+        int contadorLista = 0;
+
+        while (encontrado == false && contadorLista < datos.dato(posicion).tamanio()) {
+            if (datos.dato(posicion).dato(contadorLista).clave() == clave){
+                valorBuscado = datos.dato(posicion).dato(contadorLista).valor();
+                encontrado = true;
+            }
+            else{
+                contadorLista++;
+            }
+        }
+        return valorBuscado;
     }
 
     /**
@@ -163,8 +290,7 @@ public class Diccionario<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -173,8 +299,7 @@ public class Diccionario<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return (cantidadDatos == 0);
     }
 
     /**

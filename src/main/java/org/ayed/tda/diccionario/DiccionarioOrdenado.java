@@ -31,7 +31,12 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el comparador es nulo.
      */
     public DiccionarioOrdenado(Comparador<C> comparador) {
-        // Implementar.
+        if (comparador == null) {
+            throw new ExcepcionDiccionario("El comparador no puede ser nulo.");
+        }
+        this.comparador = comparador;
+        this.raiz = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -44,9 +49,31 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public DiccionarioOrdenado(DiccionarioOrdenado<C, V> diccionarioOrdenado) {
-        // Implementar.
+        if (diccionarioOrdenado == null) {
+            throw new ExcepcionDiccionario("El diccionario no puede ser nulo.");
+        }
+        this.comparador = diccionarioOrdenado.comparador;
+        this.raiz = copiarSubarbol(diccionarioOrdenado.raiz, null);
+        this.cantidadDatos = diccionarioOrdenado.cantidadDatos;
     }
 
+    /**
+     * Copia un subárbol a partir de un nodo dado.
+     *
+     * @param nodo  	Nodo inicial del subárbol.
+     * @param padre 	Nodo padre del nuevo nodo.
+     * @return El nuevo nodo copiado.
+     */
+    private Nodo<C, V> copiarSubarbol(Nodo<C, V> nodo, Nodo<C, V> padre) {
+        if (nodo == null) {
+            return null;
+        }
+        Nodo<C, V> nuevoNodo = new Nodo<>(nodo.clave, nodo.valor, padre, null, null);
+        nuevoNodo.hijoIzquierdo = copiarSubarbol(nodo.hijoIzquierdo, nuevoNodo);
+        nuevoNodo.hijoDerecho = copiarSubarbol(nodo.hijoDerecho, nuevoNodo);
+        return nuevoNodo;
+    }
+    
     /**
      * Obtiene el sucesor inmediato del nodo.
      *
@@ -54,8 +81,13 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        // Implementar.
-        return new Nodo<>((C) new Object(), (V) new Object());
+        if (nodo == null)
+            return null;
+        Nodo<C, V> actual = nodo;
+        while (actual.hijoIzquierdo != null) {
+            actual = actual.hijoIzquierdo;
+        }
+        return actual;
     }
 
     /**
@@ -69,8 +101,44 @@ public class DiccionarioOrdenado<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // Implementar.
-        return (V) new Object();
+        if (clave == null) {
+            throw new ExcepcionDiccionario("La clave no puede ser nula.");
+        }
+        if (valor == null) {
+            throw new ExcepcionDiccionario("El valor no puede ser nulo.");
+        }
+
+        Nodo<C, V> nodoActual = raiz;
+        Nodo<C, V> nodoPadre = null;
+
+        while (nodoActual != null) {
+            int comparacion = comparador.comparar(clave, nodoActual.clave);
+            if (comparacion == 0) {
+                // Clave ya existe, reemplaza valor.
+                V valorAnterior = nodoActual.valor;
+                nodoActual.valor = valor;
+                return valorAnterior;
+            } else if (comparacion < 0) {
+                nodoPadre = nodoActual;
+                nodoActual = nodoActual.hijoIzquierdo;
+            } else {
+                nodoPadre = nodoActual;
+                nodoActual = nodoActual.hijoDerecho;
+            }
+        }
+
+        // Crea nuevo nodo
+        Nodo<C, V> nuevoNodo = new Nodo<>(clave, valor, nodoPadre);
+        if (nodoPadre == null) {
+            // Arbol vacio, nuevo nodo es la raiz
+            raiz = nuevoNodo;
+        } else if (comparador.comparar(clave, nodoPadre.clave) < 0) {
+            nodoPadre.hijoIzquierdo = nuevoNodo;
+        } else {
+            nodoPadre.hijoDerecho = nuevoNodo;
+        }
+        cantidadDatos++;
+        return null;
     }
 
     /**
@@ -86,8 +154,75 @@ public class DiccionarioOrdenado<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // Implementar.
-        return (V) new Object();
+        if (clave == null) {
+            throw new ExcepcionDiccionario("La clave no puede ser nula.");
+        }
+
+        Nodo<C, V> nodoActual = raiz;
+
+        while (nodoActual != null) {
+            int comparacion = comparador.comparar(clave, nodoActual.clave);
+
+            if (comparacion == 0) {
+                V valorEliminado = nodoActual.valor;
+
+                // Caso 1: sin hijos
+                if (nodoActual.hijoIzquierdo == null && nodoActual.hijoDerecho == null) {
+                    reemplazarEnPadre(nodoActual, null);
+                }
+
+                // Caso 2: un solo hijo
+                else if (nodoActual.hijoIzquierdo == null || nodoActual.hijoDerecho == null) {
+                    Nodo<C, V> hijoUnico = (nodoActual.hijoIzquierdo != null)
+                            ? nodoActual.hijoIzquierdo
+                            : nodoActual.hijoDerecho;
+                    reemplazarEnPadre(nodoActual, hijoUnico);
+                }
+
+                // Caso 3: dos hijos
+                else {
+                    Nodo<C, V> sucesor = obtenerSucesorInmediato(nodoActual.hijoDerecho);
+
+                    // Guarda clave y valor del sucesor
+                    nodoActual.clave = sucesor.clave;
+                    nodoActual.valor = sucesor.valor;
+
+                    // Elimina el sucesor (tiene 0 o 1 hijo)
+                    eliminarNodoCon0o1Hijo(sucesor);
+                }
+
+                cantidadDatos--;
+                return valorEliminado;
+            }
+
+            // Avanza a izquierda o derecha
+            if (comparacion < 0) {
+                nodoActual = nodoActual.hijoIzquierdo;
+            } else {
+                nodoActual = nodoActual.hijoDerecho;
+            }
+        }
+
+        return null; // Clave no encontrada
+    }
+
+    private void reemplazarEnPadre(Nodo<C, V> nodo, Nodo<C, V> nuevoHijo) {
+        if (nodo.padre == null) {
+            raiz = nuevoHijo;
+        } else if (nodo.padre.hijoIzquierdo == nodo) {
+            nodo.padre.hijoIzquierdo = nuevoHijo;
+        } else {
+            nodo.padre.hijoDerecho = nuevoHijo;
+        }
+
+        if (nuevoHijo != null) {
+            nuevoHijo.padre = nodo.padre;
+        }
+    }
+
+    private void eliminarNodoCon0o1Hijo(Nodo<C, V> nodo) {
+        Nodo<C, V> hijo = (nodo.hijoIzquierdo != null) ? nodo.hijoIzquierdo : nodo.hijoDerecho;
+        reemplazarEnPadre(nodo, hijo);
     }
 
     /**
@@ -99,8 +234,22 @@ public class DiccionarioOrdenado<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // Implementar.
-        return (V) new Object();
+        if (clave == null) {
+            throw new ExcepcionDiccionario("La clave no puede ser nula.");
+        }
+
+        Nodo<C, V> nodoActual = raiz;
+        while (nodoActual != null) {
+            int comparacion = comparador.comparar(clave, nodoActual.clave);
+            if (comparacion == 0) {
+                return nodoActual.valor; // Clave encontrada
+            } else if (comparacion < 0) {
+                nodoActual = nodoActual.hijoIzquierdo; // Busca en el subarbol izquierdo
+            } else {
+                nodoActual = nodoActual.hijoDerecho; // Busca en el subarbol derecho
+            }
+        }
+        return null; // Clave no encontrada
     }
 
     /**
@@ -109,8 +258,23 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> inorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        inorderRecursivo(raiz, recorrido);
+        return recorrido;
+    }
+    
+    /**
+     * Método recursivo para realizar el recorrido inorder.
+     *
+     * @param nodo      	Nodo actual.
+     * @param recorrido 	Lista donde se almacenan las tuplas (clave, valor).
+     */
+    private void inorderRecursivo(Nodo<C, V> nodo, Lista<Tupla<C, V>> recorrido) {
+        if (nodo != null) {
+            inorderRecursivo(nodo.hijoIzquierdo, recorrido);
+            recorrido.agregar(new Tupla<>(nodo.clave, nodo.valor));
+            inorderRecursivo(nodo.hijoDerecho, recorrido);
+        }
     }
 
     /**
@@ -119,8 +283,23 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> preorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        preorderRecursivo(raiz, recorrido);
+        return recorrido;
+    }
+    
+    /**
+     * Método recursivo para realizar el recorrido preorder.
+     *
+     * @param nodo      	Nodo actual.
+     * @param recorrido 	Lista donde se almacenan las tuplas (clave, valor).
+     */
+    private void preorderRecursivo(Nodo<C, V> nodo, Lista<Tupla<C, V>> recorrido) {
+        if (nodo != null) {
+            recorrido.agregar(new Tupla<>(nodo.clave, nodo.valor));
+            preorderRecursivo(nodo.hijoIzquierdo, recorrido);
+            preorderRecursivo(nodo.hijoDerecho, recorrido);
+        }
     }
 
     /**
@@ -129,8 +308,23 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> postorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        postorderRecursivo(raiz, recorrido);
+        return recorrido;
+    }
+    
+    /**
+     * Método recursivo para realizar el recorrido postorder.
+     *
+     * @param nodo      	Nodo actual.
+     * @param recorrido 	Lista donde se almacenan las tuplas (clave, valor).
+     */
+    private void postorderRecursivo(Nodo<C, V> nodo, Lista<Tupla<C, V>> recorrido) {
+        if (nodo != null) {
+            postorderRecursivo(nodo.hijoIzquierdo, recorrido);
+            postorderRecursivo(nodo.hijoDerecho, recorrido);
+            recorrido.agregar(new Tupla<>(nodo.clave, nodo.valor));
+        }
     }
 
     /**
@@ -139,8 +333,26 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> ancho() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        if (raiz == null) {
+            return recorrido; 
+        }
+        Cola<Nodo<C, V>> cola = new Cola<>();
+        cola.agregar(raiz); 
+
+        while (!cola.vacio()) {
+            Nodo<C, V> nodoActual = cola.eliminar();
+            recorrido.agregar(new Tupla<>(nodoActual.clave, nodoActual.valor));
+
+            // Agrega los hijos a la cola si existen
+            if (nodoActual.hijoIzquierdo != null) {
+                cola.agregar(nodoActual.hijoIzquierdo);
+            }
+            if (nodoActual.hijoDerecho != null) {
+                cola.agregar(nodoActual.hijoDerecho);
+            }
+        }
+        return recorrido;
     }
 
     /**
@@ -149,8 +361,7 @@ public class DiccionarioOrdenado<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -159,7 +370,6 @@ public class DiccionarioOrdenado<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return cantidadDatos == 0;
     }
 }

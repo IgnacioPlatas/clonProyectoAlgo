@@ -17,7 +17,11 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si el comparador es nulo.
      */
     public ColaPrioridad(Comparador<T> comparador) {
-        // Implementar.
+        if (comparador == null)
+            throw new ExcepcionColaPrioridad("El comparador no puede ser nulo.");
+        this.datos = new Vector<>();
+        this.comparador = comparador;
+
     }
 
     /**
@@ -28,7 +32,15 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola es nula.
      */
     public ColaPrioridad(ColaPrioridad<T> colaPrioridad) {
-        // Implementar.
+        if (colaPrioridad == null)
+            throw new ExcepcionColaPrioridad("La cola a copiar no es valida");
+
+        this.datos = new Vector<>();
+        this.comparador = colaPrioridad.comparador;
+
+        for (int i = 0; i < colaPrioridad.datos.tamanio(); i++) {
+            agregar(colaPrioridad.elemento(i));
+        }
     }
 
     /**
@@ -38,7 +50,20 @@ public class ColaPrioridad<T> {
      * Inicia en el último dato del vector.
      */
     private void heapificarHaciaArriba() {
-        // Implementar.
+        int hijo = datos.tamanio() - 1;
+        while (hijo > 0) {
+            int padre = (hijo - 1) / 2; // Indice del padre
+            T datoHijo = datos.dato(hijo);
+            T datoPadre = datos.dato(padre);
+
+            // Si el hijo es mayor que el padre, intercambia
+            if (comparador.comparar(datoHijo, datoPadre) > 0) {
+                intercambiar(hijo, padre);
+                hijo = padre; // Sube al padre
+            } else {
+                break; // Ya esta ordenado
+            }
+        }
     }
 
     /**
@@ -48,7 +73,40 @@ public class ColaPrioridad<T> {
      * invariante. Inicia en el primer dato del vector.
      */
     private void heapificarHaciaAbajo() {
-        // Implementar.
+        int padre = 0; // Empieza desde la raíz
+        int tamaño = datos.tamanio();
+
+        while (true) {
+            int hijoIzquierdo = 2 * padre + 1;
+            int hijoDerecho = 2 * padre + 2;
+            int hijoMayor = padre;
+
+            // Busca el hijo izquierdo mayor a el padre
+            if (hijoIzquierdo < tamaño && comparador.comparar(datos.dato(hijoIzquierdo), datos.dato(hijoMayor)) > 0) {
+                hijoMayor = hijoIzquierdo;
+            }
+
+            // Busca el hijo derecho mayor a el padre
+            if (hijoDerecho < tamaño && comparador.comparar(datos.dato(hijoDerecho), datos.dato(hijoMayor)) > 0) {
+                hijoMayor = hijoDerecho;
+            }
+
+            if (hijoMayor == padre) {
+                break; // Ya esta ordenado
+            }
+
+            intercambiar(padre, hijoMayor);
+            padre = hijoMayor; // Baja al hijo
+        }
+    }
+    
+    /**
+     * Intercambia dos elementos en el vector.
+     */
+    private void intercambiar(int i, int j) {
+        T temp = datos.dato(i);
+        datos.modificarDato(datos.dato(j), i);
+        datos.modificarDato(temp, j);
     }
 
     /**
@@ -58,7 +116,8 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+        datos.agregar(dato);
+        heapificarHaciaArriba(); // Reordena hacia arriba
     }
 
     /**
@@ -69,8 +128,18 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacía.");
+        }
+
+        T raiz = datos.dato(0);
+        T ultimo = datos.dato(datos.tamanio() - 1);
+
+        // Mueve el último dato a la raíz
+        datos.modificarDato(ultimo, 0);
+        datos.eliminar(datos.tamanio() - 1); // Elimina el último dato
+        heapificarHaciaAbajo(); // Reordena hacia abajo desde la raíz
+        return raiz;
     }
 
     /**
@@ -80,8 +149,10 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T siguiente() {
-        // Implementar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacía.");
+        }
+        return datos.dato(0); // Retorna el dato en la raíz
     }
 
     /**
@@ -90,8 +161,7 @@ public class ColaPrioridad<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return datos.tamanio();
     }
 
     /**
@@ -100,7 +170,18 @@ public class ColaPrioridad<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return datos.tamanio() == 0;
+    }
+    
+    /**
+     * Indica un dato según el índice.
+     * 
+     * @param indice	Índice donde buscar el dato.
+     * @return El dato en el indice dado
+     */
+    public T elemento(int indice) {
+        if (indice < 0 || indice >= datos.tamanio())
+            throw new ExcepcionColaPrioridad("El indice no es valido");
+        return datos.dato(indice);
     }
 }
