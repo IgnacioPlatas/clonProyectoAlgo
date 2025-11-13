@@ -1,14 +1,18 @@
 package org.ayed.tda.lista;
+import org.ayed.tda.vector.Vector;
 
 public class Pila<T> {
     private Nodo<T> ultimo;
     private int cantidadDatos;
+    private Nodo<T> actual;
 
     /**
      * Constructor de Pila.
      */
     public Pila() {
-        // Implementar.
+        ultimo = null;
+        actual = null;
+        cantidadDatos = 0;
     }
 
     /**
@@ -19,7 +23,19 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-        // Implementar.
+        Vector<T> elementosPila = new Vector<>();
+        if (pila == null) {
+            throw new ExcepcionLista("La Pila a copiar no puede ser nula");
+        }
+
+        for (int i = 1; i <= pila.cantidadDatos; i++) {
+            elementosPila.agregar(pila.siguientes());
+        }
+
+        for (int j = (elementosPila.tamanio() - 1); j >= 0 ; j--) {
+            this.agregar(elementosPila.dato(j));
+        }
+
     }
 
     /**
@@ -28,7 +44,11 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+        Nodo<T> nuevoNodo = new Nodo<>(dato);
+        nuevoNodo.siguiente = ultimo;
+        ultimo = nuevoNodo;
+
+        cantidadDatos++;
     }
 
     /**
@@ -38,10 +58,38 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (cantidadDatos == 0) {
+            throw new ExcepcionLista("La Pila no puede estar vacia");
+        }
+
+        T datoDevolver = ultimo.dato;
+        ultimo = ultimo.siguiente;
+
+        cantidadDatos--;
+
+        return datoDevolver;
     }
 
+    /**
+     * Obtiene el siguiente dato de la pila dependiendo de la referencia de actual
+     *
+     * @return el siguiente dato de la pila segun la referencia de actual.
+     * @throws ExcepcionLista si la pila está vacía.
+     */
+    private T siguientes() {
+        if (cantidadDatos == 0) {
+            throw new ExcepcionLista("La Pila no puede estar vacia");
+        }
+        if (actual == null || actual.siguiente == null) { // Si la referencia de actual es nula o esta en el ultimo nodo, se reinicia
+            actual = ultimo;
+        }
+        else{
+            actual = actual.siguiente;
+        }
+
+        return actual.dato;
+    }
+    
     /**
      * Obtiene el siguiente dato de la pila (LIFO).
      *
@@ -49,8 +97,10 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T siguiente() {
-        // Implementar.
-        return (T) new Object();
+        if (cantidadDatos == 0) {
+            throw new ExcepcionLista("La Pila no puede estar vacia");
+        }
+        return ultimo.dato;
     }
 
     /**
@@ -59,8 +109,7 @@ public class Pila<T> {
      * @return el tamaño de la pila.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -69,7 +118,6 @@ public class Pila<T> {
      * @return true si la pila está vacía.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return (cantidadDatos == 0);
     }
 }

@@ -1,5 +1,8 @@
 package org.ayed.tda.lista;
 
+import java.io.EOFException;
+
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
 import org.ayed.tda.iterador.Iterador;
 
 public class Lista<T> {
@@ -11,7 +14,9 @@ public class Lista<T> {
      * Constructor de Lista.
      */
     public Lista() {
-        // Implementar.
+        this.primero = null;
+        this.ultimo = null;
+        cantidadDatos = 0;
     }
 
     /**
@@ -22,7 +27,14 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista es nula.
      */
     public Lista(Lista<T> lista) {
-        // Implementar.
+        if(lista == null)
+            throw new ExcepcionLista("No se paso una lista valida");
+        
+        Nodo<T> visitado = lista.getPrimero();
+        while (visitado != null) {
+            agregar(visitado.getDato());
+            visitado = visitado.getSig();
+        }
     }
 
     /**
@@ -31,7 +43,19 @@ public class Lista<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+        Nodo<T> nuevoNodo = new Nodo<>(dato);
+
+        if (vacio() == true){ // Caso 1: Alta al principio
+            nuevoNodo.setSig(primero);
+            primero = nuevoNodo;
+            ultimo = nuevoNodo;
+        }
+        else { // Caso 2: Alta al final
+            nuevoNodo.setAnt(ultimo);
+            ultimo.setSig(nuevoNodo);
+            ultimo = nuevoNodo;
+        }
+        cantidadDatos ++;
     }
 
     /**
@@ -53,7 +77,32 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        // Implementar.
+        if (indice < 0 || indice > cantidadDatos) {
+            throw new ExcepcionLista("Indice no valido");
+        }
+        Nodo<T> nuevoNodo = new Nodo<>(dato);
+
+        if (indice == 0) { // Caso 1: Alta al principio
+            nuevoNodo.setSig(primero);
+            primero = nuevoNodo;
+            if (ultimo == null) {
+                ultimo = nuevoNodo;
+            }
+        }
+        else if(indice == cantidadDatos) { // Caso 2: Alta al final
+            nuevoNodo.setAnt(ultimo);
+            ultimo.setSig(nuevoNodo);
+            ultimo = nuevoNodo;
+        }
+        else{ // Caso 3: Alta al medio (indice < cantidad)
+            Nodo<T> anterior = obtenerNodo(indice).getAnt();
+            Nodo<T> siguiente = anterior.getSig();
+            nuevoNodo.setAnt(anterior);
+            nuevoNodo.setSig(siguiente);
+            anterior.setSig(nuevoNodo);
+            siguiente.setAnt(nuevoNodo);
+        }
+        cantidadDatos++;
     }
 
     /**
@@ -63,8 +112,60 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        verificarPosicionExistente(cantidadDatos - 1);
+        T datoEliminado = ultimo.getDato();
+        if(cantidadDatos == 1){
+            ultimo = null;
+            primero = null;
+        }
+        else{
+            Nodo<T> anteultimo = ultimo.getAnt();
+            anteultimo.setSig(null);
+            ultimo = anteultimo;
+        }
+        cantidadDatos --;
+        return datoEliminado;
+    }
+
+    /**
+     * Verifica que la posicion sea valida 
+     *
+     * @param posicion
+     * @throws ExcepcionLista si la posicion es menor que 0 o mayor que la cantidad de datos
+     */
+    private void verificarPosicion(int posicion){
+        if(cantidadDatos == 0)
+            throw new ExcepcionLista("La lista esta vacia");
+        else if(posicion > cantidadDatos || posicion < 0)
+            throw new ExcepcionLista("La posicion ingresada no es valida");
+    }
+
+    /**
+     * Verifica que la posicion sea valida 
+     *
+     * @param posicion
+     * @throws ExcepcionLista si la posicion es menor que 0 o mayor/igual que la cantidad de datos
+     */
+    private void verificarPosicionExistente(int posicion){
+        if(cantidadDatos == 0)
+            throw new ExcepcionLista("La lista esta vacia");
+        else if(posicion >= cantidadDatos || posicion < 0)
+            throw new ExcepcionLista("La posicion ingresada no es valida");
+    }
+
+     /**
+     *Devuelve el nodo en la posicion ingresada, si esta es valida 
+     *
+     * @param posicion
+     * @return nodo
+     */
+    public Nodo<T> obtenerNodo(int posicion){
+        verificarPosicionExistente(posicion);
+        Nodo<T> buscado = primero;
+        for(int i = 0; i < posicion; i ++){
+            buscado = buscado.getSig();
+        }
+        return buscado;
     }
 
     /**
@@ -85,8 +186,31 @@ public class Lista<T> {
      * @return el dato eliminado.
      */
     public T eliminar(int indice) {
-        // Implementar.
-        return (T) new Object();
+        verificarPosicionExistente(indice);
+    
+        Nodo<T> basura = obtenerNodo(indice);
+        Nodo<T> anterior = basura.getAnt();
+        Nodo<T> siguiente = basura.getSig();
+    
+        if(cantidadDatos == 1){
+            ultimo = null;
+            primero = null;
+        } 
+        else if(basura == primero){
+            siguiente.setAnt(null);
+            primero = primero.getSig();
+        }
+        else if(basura == ultimo){
+            anterior.setSig(null);
+            ultimo = ultimo.getAnt();
+        }
+        else{
+           anterior.setSig(siguiente);
+           siguiente.setAnt(anterior);
+        }
+        cantidadDatos --;
+
+        return basura.getDato();
     }
 
     /**
@@ -99,8 +223,9 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public T dato(int indice) {
-        // Implementar.
-        return (T) new Object();
+        verificarPosicionExistente(indice);
+        Nodo<T> buscado = obtenerNodo(indice);
+        return buscado.getDato();
     }
 
     /**
@@ -113,7 +238,9 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        // Implementar.
+        verificarPosicionExistente(indice);
+        Nodo<T> nodoModificado = obtenerNodo(indice);
+        nodoModificado.setDato(dato);
     }
 
     /**
@@ -122,8 +249,7 @@ public class Lista<T> {
      * @return el tamaño de la lista.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -132,8 +258,10 @@ public class Lista<T> {
      * @return true si la lista está vacía.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        if(cantidadDatos == 0)
+            return true;
+        else
+            return false;
     }
 
     /**
@@ -144,8 +272,7 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador() {
-        // Implementar.
-        return (Iterador<T>) new Object();
+        return new IteradorLista<>(this);
     }
 
     /**
@@ -160,7 +287,32 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador(int indice) {
-        // Implementar.
-        return (Iterador<T>) new Object();
+        if (indice < 0 || indice > tamanio())
+            throw new ExcepcionLista("Índice fuera de rango.");
+        return new IteradorLista<>(this, indice);
+    }
+
+    /**
+     *
+     * @return primero
+     */
+    public Nodo<T> getPrimero(){
+        return primero;
+    }
+
+     /**
+     *
+     * @return ultimo
+     */
+    public Nodo<T> getUltimo(){
+        return ultimo;
+    }
+
+    public void mostrar(){
+        Nodo<T> recorrido = primero;
+        while(recorrido != null){
+            System.out.println(recorrido.getDato());
+            recorrido = recorrido.getSig();
+        }
     }
 }
