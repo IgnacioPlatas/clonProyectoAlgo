@@ -26,6 +26,13 @@ public class Vehiculo {
         } else if (tipo == TipoVehiculo.MOTO) {
             this.cantRuedas = 2;
         }
+        else if (tipo == TipoVehiculo.EXOTICO) {
+            this.cantRuedas = 0;
+        }
+    }
+    public void asignarRuedas(int cantRuedas) {
+        if(this.tipo == TipoVehiculo.EXOTICO)
+            this.cantRuedas = cantRuedas;
     }
 
     /**
