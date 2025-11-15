@@ -55,13 +55,15 @@ public class Concesionario {
     public Vehiculo comprarVehiculoPorNombre(String nombre, Garaje garaje, int dineroJugador){
         Vehiculo encontrado = null;
         int indice = -1;
+        int i = 0;
 
-        for (int i = 0; i < inventario.tamanio(); i++){
+        while (i < inventario.tamanio() && encontrado == null){
             Vehiculo transporte = inventario.dato(i);
             if (transporte.getNombre().equalsIgnoreCase(nombre)){
                 encontrado = transporte;
                 indice = i;
             }
+            i++;
         }
 
         if (encontrado == null){
@@ -76,6 +78,7 @@ public class Concesionario {
 
         if (dineroJugador < encontrado.getPrecio()){
             System.out.println("No tienes suficiente dinero para comprar el vehiculo");
+            return null;
         }
 
         garaje.agregarVehiculo(encontrado);
