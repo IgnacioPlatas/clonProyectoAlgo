@@ -53,6 +53,45 @@ public class Concesionario {
     }
 
     public Vehiculo comprarVehiculoPorNombre(String nombre, Garaje garaje, int dineroJugador){
+        Vehiculo encontrado = null;
+        int indice = -1;
 
+        for (int i = 0; i < inventario.tamanio(); i++){
+            Vehiculo transporte = inventario.dato(i);
+            if (transporte.getNombre().equalsIgnoreCase(nombre)){
+                encontrado = transporte;
+                indice = i;
+            }
+        }
+
+        if (encontrado == null){
+            System.out.println("No se encontró un vehiculo con ese nombre");
+            return null;
+        }
+
+        if (encontrado.getTipo() == TipoVehiculo.EXOTICO){
+            System.out.println("Este vehiculo es exótico y solo se consigue si completas misiones");
+            return null;
+        }
+
+        if (dineroJugador < encontrado.getPrecio()){
+            System.out.println("No tienes suficiente dinero para comprar el vehiculo");
+        }
+
+        garaje.agregarVehiculo(encontrado);
+
+        if (indice != -1){
+            inventario.eliminar(indice);
+        }
+
+        System.out.println("Compraste el vehiculo: " + encontrado.getNombre());
+        return encontrado;
+
+    }
+
+    public void mostrarInventario(){
+        for (int i = 0; i < inventario.tamanio(); i++){
+            System.out.println(inventario.dato(i));
+        }
     }
 }
