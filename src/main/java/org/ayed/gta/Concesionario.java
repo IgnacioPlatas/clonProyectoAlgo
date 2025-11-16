@@ -7,9 +7,9 @@ public class Concesionario {
 
     public Concesionario(){
         inventario = new Vector<Vehiculo>();
-        cargarInventario();
+        /*cargarInventario();*/
     }
-
+/*
     private void cargarInventario(){
         inventario.agregar(new Vehiculo("Peugeot 306", TipoVehiculo.AUTO, 2000, 50));
         inventario.agregar(new Vehiculo("Peugeot 307", TipoVehiculo.AUTO, 2500, 55));
@@ -21,7 +21,7 @@ public class Concesionario {
         inventario.agregar(new Vehiculo("Lamborghini Urus", TipoVehiculo.AUTO, 50000, 60));
         inventario.agregar(new Vehiculo("Lamborghini Aventador", TipoVehiculo.AUTO, 40000, 50));
     }
-
+*/
 
     public Vector<Vehiculo> buscarVehiculoPorNombre(String nombre){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();

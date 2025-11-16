@@ -1,47 +1,28 @@
 package org.ayed.gta;
 
-public class Vehiculo {
-    private String nombre;
-    private TipoVehiculo tipo;
-    private int precio;
-    private int cantRuedas;
-    private int capacidadNafta;
-    private int kilometraje = 0;
-    private int velocidadMaxima = 0;
-    private int nivelNafta = 0;
+public abstract class Vehiculo {
+    protected String nombre;
+    protected TipoVehiculo tipo;
+    protected int precio;
+    protected int cantRuedas;
+    protected int capacidadNafta;
+    protected int kilometraje = 0;
+    protected int velocidadMaxima = 0;
+    protected int nivelNafta = 0;
 
     /**
      * Constructor de vehículo.
      *
      * @param nombre 			Nombre del vehículo.
-     * @param tipo 				Tipo de vehículo, puede ser auto o moto.
      * @param precio 			Precio del vehículo.
      * @param capacidadNafta	Capacidad de nafta en litros.
 
      */
-    public Vehiculo(String nombre, TipoVehiculo tipo, int precio, int capacidadNafta) {
+    public Vehiculo(String nombre, int precio, int capacidadNafta) {
         this.nombre = nombre;
-        this.tipo = tipo;
         this.precio = precio;
         this.capacidadNafta = capacidadNafta;
 
-        if (tipo == TipoVehiculo.AUTO) {
-            this.cantRuedas = 4;
-        } else if (tipo == TipoVehiculo.MOTO) {
-            this.cantRuedas = 2;
-        }
-        else if (tipo == TipoVehiculo.EXOTICO) {
-            this.cantRuedas = 0;
-        }
-    }
-
-    /**
-     * Asigna cantidaa de ruedas para el tipo de vehiculo exotico.
-     * @param cantRuedas Cantidad de ruedas del vehiculo
-     */
-    public void setRuedas(int cantRuedas) {
-        if(this.tipo == TipoVehiculo.EXOTICO)
-            this.cantRuedas = cantRuedas;
     }
 
     /**
@@ -124,34 +105,9 @@ public class Vehiculo {
      */
     public int getNivelNafta() { return nivelNafta;}
     /**
-     * Calcula el costo de mantenimiento diario de este vehículo.
-     * 
-     * @return costoTotal Costo de mantenimiento.
+     * Calcula el costo de mantenimiento diario de cada vehículo.
      */
-    public int calcularCostoMantenimiento() {
-        int costoRueda;
-        int costoTotal = 0;
-
-        if (tipo == TipoVehiculo.AUTO) {
-            costoRueda = 50;
-            costoTotal = costoRueda * cantRuedas + capacidadNafta * 1;
-            costoTotal += (kilometraje / 1000) * 10;
-
-        } else if (tipo == TipoVehiculo.MOTO) {
-            costoRueda = 30;
-            costoTotal = costoRueda * cantRuedas + capacidadNafta * 1;
-            costoTotal += (kilometraje / 500) * 10;
-
-        } else if (tipo == TipoVehiculo.EXOTICO) {
-            int costoRuedas = 0;
-            for (int i = 1; i <= cantRuedas; i++) {
-                costoRuedas += i * 10;
-            }
-            costoTotal = costoRuedas + capacidadNafta * 1 + 100;
-        }
-
-        return costoTotal;
-    }
+    public abstract int calcularCostoMantenimiento();
 
     /**
      * Carga una cantidad específica de nafta en el tanque del vehículo.

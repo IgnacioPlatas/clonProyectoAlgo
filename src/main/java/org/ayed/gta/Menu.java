@@ -80,8 +80,8 @@ public class Menu {
         System.out.print("Nombre del vehículo: ");
         String nombre = sc.nextLine();
 
-        System.out.print("Tipo (AUTO/MOTO): ");
-        TipoVehiculo tipo = TipoVehiculo.valueOf(sc.nextLine().toUpperCase());
+        System.out.print("Tipo (AUTO/MOTO/EXOTICO): ");
+        String tipo = sc.nextLine().toUpperCase();
 
         System.out.print("Precio: ");
         int precio = Integer.parseInt(sc.nextLine());
@@ -89,7 +89,27 @@ public class Menu {
         System.out.print("Capacidad de nafta en litros: ");
         int capacidadNafta = Integer.parseInt(sc.nextLine());
 
-        Vehiculo v = new Vehiculo(nombre, tipo, precio, capacidadNafta);
+        Vehiculo v = null;
+
+        switch (tipo) {
+            case "AUTO":
+                v = new Auto(nombre, precio, capacidadNafta);
+                break;
+
+            case "MOTO":
+                v = new Moto(nombre, precio, capacidadNafta);
+                break;
+
+            case "EXOTICO":
+                System.out.print("Cantidad de ruedas: ");
+                int ruedas = Integer.parseInt(sc.nextLine());
+                v = new Exotico(nombre, precio, capacidadNafta, ruedas);
+                break;
+
+            default:
+                System.out.println("Tipo inválido. Debe ser AUTO, MOTO o EXOTICO.");
+                return;
+        }
 
         try {
             garaje.agregarVehiculo(v);
