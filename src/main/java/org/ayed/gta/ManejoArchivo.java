@@ -40,31 +40,47 @@ public class ManejoArchivo {
      */
     public static Garaje cargarGaraje() {
         Garaje garaje = new Garaje();
+
         try (BufferedReader br = new BufferedReader(new FileReader("datosVehiculo.csv"))) {
+
             String linea = br.readLine();
+            if (linea == null) return garaje;
 
-            if (linea != null) {
-                // Primera línea: capacidad máxima y créditos
-                String[] datosCabecera = linea.split(",");
-                int capacidad = Integer.parseInt(datosCabecera[0]);
-                int creditos = Integer.parseInt(datosCabecera[1]);
+            String[] cabecera = linea.split(",");
+            garaje.setCapacidadMaxima(Integer.parseInt(cabecera[0]));
+            garaje.setCreditos(Integer.parseInt(cabecera[1]));
 
-                garaje.setCapacidadMaxima(capacidad);
-                garaje.setCreditos(creditos);
+            while ((linea = br.readLine()) != null) {
+                String[] datos = linea.split(",");
+                if (datos.length != 5) continue;
 
-                // Resto de líneas: vehículos. Nombre, Precio, Tipo, Cantidad de Ruedas y Capacidad de Nafta.
-                while ((linea = br.readLine()) != null) {
-                    String[] datos = linea.split(",");
-                    if (datos.length == 5) {
-                        String nombre = datos[0];
-                        int precio = Integer.parseInt(datos[1]);
-                        TipoVehiculo tipo = TipoVehiculo.valueOf(datos[2]);
-                        int cantRuedas = Integer.parseInt(datos[3]);
-                        int capacidadNafta = Integer.parseInt(datos[4]);
+                String nombre = datos[0];
+                int precio = Integer.parseInt(datos[1]);
+                String tipo = datos[2];
+                int cantRuedas = Integer.parseInt(datos[3]);
+                int capacidadNafta = Integer.parseInt(datos[4]);
 
-                        Vehiculo v = new Vehiculo(nombre, tipo, precio, capacidadNafta);
-                        garaje.agregarVehiculo(v);
-                    }
+                Vehiculo v = null;
+
+                switch (tipo) {
+                    case "Auto":
+                        v = new Auto(nombre, precio, capacidadNafta);
+                        break;
+
+                    case "Moto":
+                        v = new Moto(nombre, precio, capacidadNafta);
+                        break;
+
+                    case "Exotico":
+                        v = new Exotico(nombre, precio, capacidadNafta, cantRuedas);
+                        break;
+
+                    default:
+                        System.out.println("Tipo desconocido: " + tipo);
+                }
+
+                if (v != null) {
+                    garaje.agregarVehiculo(v);
                 }
             }
 
