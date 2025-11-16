@@ -7,7 +7,7 @@ public class Concesionario {
 
     public Concesionario(){
         inventario = new Vector<Vehiculo>();
-        cargarInventario();
+        /*cargarInventario();*/
     }
 /*
     private void cargarInventario(){
