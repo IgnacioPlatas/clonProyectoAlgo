@@ -96,17 +96,25 @@ public class Garaje {
         }
     }
 
+    /**
+     * Carga todos los tanques de todos los vehículos del garaje hasta su capacidad máxima.
+     * Cada litro cuesta $1.
+     *
+     * @return costo total de cargar todos los tanques.
+     */
     public int cargarTanquesMasivo() {
-        int costo = 0;
+        int costoTotal = 0;
+
         for (int i = 0; i < vehiculos.tamanio(); i++) {
             Vehiculo v = vehiculos.dato(i);
-            int falta = v.getCapacidadNafta() - v.getCombustible();
-            if (falta > 0) {
-                v.cargar(falta);  // o v.cargarAtope() si tenés ese método
-                costo += falta * COSTO_POR_LITRO;
+
+            if (v != null) {
+                int costo = v.cargarNaftaCompleta();
+                costoTotal += costo;
             }
         }
-        return costo;
+
+        return costoTotal;
     }
 
     public void mejorarGaraje() {
@@ -160,7 +168,7 @@ public class Garaje {
      * Devuelve una lista NUEVA con los vehículos activos del tipo indicado.
      */
     public Lista<Vehiculo> obtenerPorTipo(TipoVehiculo tipo) {
-        Lista<Vehiculo> res = new Lista<>(); // reemplazá por la impl concreta si Lista es interfaz
+        Lista<Vehiculo> res = new Lista<>();
         for (int i = 0; i < vehiculos.tamanio(); i++) {
             Vehiculo v = vehiculos.dato(i);
             if (v != null && v.getTipo() == tipo) {
