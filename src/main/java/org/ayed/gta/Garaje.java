@@ -1,11 +1,18 @@
 package org.ayed.gta;
 
 import org.ayed.tda.vector.Vector;
+import org.ayed.tda.lista.Lista;
+import org.ayed.tda.lista.Cola;
 
 public class Garaje {
-    private Vector<Vehiculo> vehiculos;
-    private int capacidadMaxima;
+    // ===== CONSTANTES =====
+    private static final int COSTO_POR_ESPACIO = 50;
+    private static final int COSTO_POR_LITRO = 1;
+
+    private Lista<Vehiculo> vehiculos;
+    private Cola<Vehiculo> espera;
     private int creditos;
+    private int capacidadMaxima;
 
     /**
      * Constructor de garaje con capacidad inicial de 5 vehículos y 0 créditos.
@@ -13,7 +20,8 @@ public class Garaje {
     public Garaje() {
         this.capacidadMaxima = 5;
         this.creditos = 0;
-        this.vehiculos = new Vector<Vehiculo>();
+        this.vehiculos = new Lista<>();
+        this.espera = new Cola<>();
     }
 
     /**
@@ -23,26 +31,26 @@ public class Garaje {
      * @throws ExcepcionGaraje si el garaje está lleno.
      */
     public void agregarVehiculo(Vehiculo vehiculo) {
-        if (vehiculos.tamanio() >= capacidadMaxima) {
-            if (creditos >= 50) {
-                mejorarGaraje();
-            } else {
-                throw new ExcepcionGaraje("El garaje está lleno. Mejore el garaje para agregar más vehículos.");
-            }
+        if (vehiculo == null) {
+            throw new ExcepcionGaraje("No se puede agregar un vehículo nulo.");
         }
-        vehiculos.agregar(vehiculo);
+        if (vehiculos.tamanio() < capacidadMaxima) {
+            vehiculos.agregar(vehiculo);
+        } else {
+            // Garaje lleno -> va a la zona de espera
+            espera.agregar(vehiculo);
+        }
     }
 
     /**
-     * Elimina un vehículo del garaje por su nombre.
-     *
-     * @param nombre 		Nombre del vehículo a eliminar.
-     * @throws ExcepcionGaraje si no existe un vehículo con ese nombre.
+     * Elimina un vehículo activo por nombre exacto. No toca la zona de espera.
      */
     public void eliminarVehiculo(String nombre) {
+        if (nombre == null) throw new ExcepcionGaraje("Nombre inválido.");
         boolean encontrado = false;
         for (int i = 0; i < vehiculos.tamanio() && !encontrado; i++) {
-            if (vehiculos.dato(i).getNombre().equals(nombre)) {
+            Vehiculo v = vehiculos.dato(i);
+            if (v != null && nombre.equals(v.getNombre())) {
                 vehiculos.eliminar(i);
                 encontrado = true;
             }
@@ -51,6 +59,7 @@ public class Garaje {
             throw new ExcepcionGaraje("No existe un vehículo con el nombre: " + nombre);
         }
     }
+
 
     /**
      * Agrega créditos al garaje.
@@ -70,12 +79,38 @@ public class Garaje {
      *
      * @throws ExcepcionGaraje si no hay créditos suficientes.
      */
-    public void mejorarGaraje() {
-        if (creditos < 50) {
-            throw new ExcepcionGaraje("No hay créditos suficientes para mejorar el garaje.");
+
+    public void comprarEspacios(int espacios) {
+        if (espacios <= 0) throw new ExcepcionGaraje("La cantidad de espacios debe ser positiva.");
+        int costo = espacios * COSTO_POR_ESPACIO;
+        if (creditos < costo) {
+            throw new ExcepcionGaraje("Créditos insuficientes. Requiere: " + costo + ", disponibles: " + creditos);
         }
-        creditos -= 50;
-        capacidadMaxima++;
+        creditos -= costo;
+        capacidadMaxima += espacios;
+
+
+        while (vehiculos.tamanio() < capacidadMaxima && !espera.vacio()) {
+            Vehiculo siguiente = espera.eliminar();
+            vehiculos.agregar(siguiente);
+        }
+    }
+
+    public int cargarTanquesMasivo() {
+        int costo = 0;
+        for (int i = 0; i < vehiculos.tamanio(); i++) {
+            Vehiculo v = vehiculos.dato(i);
+            int falta = v.getCapacidadNafta() - v.getCombustible();
+            if (falta > 0) {
+                v.cargar(falta);  // o v.cargarAtope() si tenés ese método
+                costo += falta * COSTO_POR_LITRO;
+            }
+        }
+        return costo;
+    }
+
+    public void mejorarGaraje() {
+        comprarEspacios(1);
     }
 
     /**
@@ -119,13 +154,27 @@ public class Garaje {
         }
         return sb.toString();
     }
-    
+
+
+    /**
+     * Devuelve una lista NUEVA con los vehículos activos del tipo indicado.
+     */
+    public Lista<Vehiculo> obtenerPorTipo(TipoVehiculo tipo) {
+        Lista<Vehiculo> res = new Lista<>(); // reemplazá por la impl concreta si Lista es interfaz
+        for (int i = 0; i < vehiculos.tamanio(); i++) {
+            Vehiculo v = vehiculos.dato(i);
+            if (v != null && v.getTipo() == tipo) {
+                res.agregar(v);
+            }
+        }
+        return res;
+    }
     /**
      * Devuelve los vehículos.
      * 
      * @return vehiculos	Vehículos a devolver.
      */
-    public Vector<Vehiculo> getVehiculos() {
+    public Lista<Vehiculo> getVehiculos() {
         return vehiculos;
     }
 
@@ -164,4 +213,10 @@ public class Garaje {
     public void setCreditos(int creditos) {
         this.creditos = creditos;
     }
+
+    public int ocupados() { return vehiculos.tamanio(); }
+    public int enEspera() { return espera.tamanio(); }
+    public boolean hayLugar() { return vehiculos.tamanio() < capacidadMaxima; }
 }
+
+
