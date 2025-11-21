@@ -61,7 +61,33 @@ public class Mapa {
 
     private void agregoSiEsTransitable(int i1, int j1, int i2, int j2){
         if (!fueraDeRango(i2, j2) && esTransitable(grid[i2][j2])){
+            grafo.agregarArista(id(i1, j1), id(i2,j2), costo(grid[i2][j2]));
         }
+    }
+
+    private boolean fueraDeRango(int f, int c){
+        return f < 0 || f >= filas || c < 0 || c >= colas;
+    }
+
+    private boolean esTransitable(char c){
+        return c != 'N';
+    }
+
+    private int costo(char c){
+        if (c == 'R') return 5;
+        return 1;
+    }
+
+    private String id(int f, int c){
+        return f + "," + c;
+    }
+
+    public Grafo getGrafo(){
+        return grafo;
+    }
+
+    public char[][] getGrid(){
+        return grid;
     }
 
 }
