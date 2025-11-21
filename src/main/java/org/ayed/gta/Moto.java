@@ -1,12 +1,23 @@
 package org.ayed.gta;
 
 public class Moto extends Vehiculo {
+    /**
+     * Constructor de Exotico.
+     *
+     * @param nombre 			Nombre del Moto.
+     * @param precio 			Precio del Moto.
+     * @param capacidadNafta	Capacidad de nafta en litros.
+     *
+     */
     public Moto(String nombre, int precio, int capacidadNafta) {
         super(nombre, precio, capacidadNafta);
         this.tipo = TipoVehiculo.MOTO;
         this.cantRuedas = 2;
     }
-
+    /**
+     * Calcula el costo de mantenimiento diario del vehículo exótico
+     * @return costo El costo total de mantenimiento expresado en pesos
+     */
     @Override
     public int calcularCostoMantenimiento() {
         int costo = 30 * cantRuedas;
