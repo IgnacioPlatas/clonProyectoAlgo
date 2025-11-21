@@ -7,21 +7,27 @@ public class Concesionario {
 
     public Concesionario(){
         inventario = new Vector<Vehiculo>();
-        /*cargarInventario();*/
+        cargarInventario();
     }
-/*
-    private void cargarInventario(){
-        inventario.agregar(new Vehiculo("Peugeot 306", TipoVehiculo.AUTO, 2000, 50));
-        inventario.agregar(new Vehiculo("Peugeot 307", TipoVehiculo.AUTO, 2500, 55));
-        inventario.agregar(new Vehiculo("Peugeot 308", TipoVehiculo.AUTO, 3000, 60));
 
-        inventario.agregar(new Vehiculo("Lamborghini Temerario", TipoVehiculo.AUTO, 60000, 70));
-        inventario.agregar(new Vehiculo("Lamborghini Diablo", TipoVehiculo.AUTO, 30000, 40));
-        inventario.agregar(new Vehiculo("Lamborghini Revuelto", TipoVehiculo.AUTO, 70000, 80));
-        inventario.agregar(new Vehiculo("Lamborghini Urus", TipoVehiculo.AUTO, 50000, 60));
-        inventario.agregar(new Vehiculo("Lamborghini Aventador", TipoVehiculo.AUTO, 40000, 50));
+    private void cargarInventario(){
+        inventario.agregar(new Auto("Peugeot 306", 2000, 50));
+        inventario.agregar(new Auto("Peugeot 307", 2500, 55));
+        inventario.agregar(new Auto("Peugeot 308", 3000, 60));
+
+        inventario.agregar(new Auto("Lamborghini Temerario",6000, 70));
+        inventario.agregar(new Auto("Lamborghini Diablo", 3000, 40));
+        inventario.agregar(new Auto("Lamborghini Revuelto",7000, 80));
+        inventario.agregar(new Auto("Lamborghini Urus",5000, 60));
+        inventario.agregar(new Auto("Lamborghini Aventador",4000, 50));
+
+        inventario.agregar(new Moto("Oppressor MK II",2000, 30));
+        inventario.agregar(new Moto("Bati 801",1500, 20));
+        inventario.agregar(new Moto("Hakuchou Drag",2100, 30));
+        inventario.agregar(new Moto("Shotaro",2500, 40));
+        inventario.agregar(new Moto("Nagasaki Shinobi",1600, 25));
     }
-*/
+
 
     public Vector<Vehiculo> buscarVehiculoPorNombre(String nombre){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();
