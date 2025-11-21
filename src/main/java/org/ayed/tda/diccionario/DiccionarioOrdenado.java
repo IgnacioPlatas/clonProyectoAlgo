@@ -1,6 +1,7 @@
 package org.ayed.tda.diccionario;
 
 import org.ayed.tda.comparador.Comparador;
+import org.ayed.tda.lista.Cola;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
 

@@ -182,6 +182,10 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public Diccionario(Diccionario<C, V> diccionario) {
+        if (diccionario == null) {
+            throw new ExcepcionDiccionario("El diccionario a copiar no puede ser nulo");
+        }
+        
         this.factorDeCarga = diccionario.factorDeCarga;
         this.tamanioTabla = diccionario.tamanioTabla;
         datos = new VectorEstatico<>(tamanioTabla);
