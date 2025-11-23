@@ -36,17 +36,22 @@ public class Grafo {
 
         dist.put(inicio, 0);
         boolean continuar = true;
-        while(visitados.size() < adyacencia.size()){
+        while(visitados.size() < adyacencia.size() && continuar){
             String actual = obtenerMinimo(dist, visitados);
-            continuar = (actual != null);
-
-            if(continuar){
+            if (actual == null) {
+                continuar = false;
+            } else {
                 visitados.add(actual);
-                for (String vecino : adyacencia.get(actual).keySet()){
-                    int nuevo = dist.get(actual) + adyacencia.get(actual).get(vecino);
-                    if(nuevo < dist.get(vecino)){
-                        dist.put(vecino, nuevo);
-                        previo.put(vecino, actual);
+
+                if (actual.equals(fin)) {
+                    continuar = false;
+                } else {
+                    for (String vecino : adyacencia.get(actual).keySet()){
+                        int nuevo = dist.get(actual) + adyacencia.get(actual).get(vecino);
+                        if(nuevo < dist.get(vecino)){
+                            dist.put(vecino, nuevo);
+                            previo.put(vecino, actual);
+                        }
                     }
                 }
             }
@@ -73,9 +78,9 @@ public class Grafo {
         StringBuilder sb = new StringBuilder();
         String actual = fin;
         while(actual != null){
-            sb.insert(0, actual);
+            sb.insert(0, actual + " ");
             actual = previo.get(actual);
         }
-        return sb.toString();
+        return sb.toString().trim();
     }
 }

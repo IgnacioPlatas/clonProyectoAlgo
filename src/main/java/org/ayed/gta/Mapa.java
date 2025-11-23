@@ -10,7 +10,7 @@ public class Mapa {
     private char[][] grid;
     private Grafo grafo;
     private int filas;
-    private int colas;
+    private int columnas;
 
     public  Mapa(String ruta) throws IOException{
         cargarMapa(ruta);
@@ -24,16 +24,16 @@ public class Mapa {
         int contadorFilas = 0;
 
         linea = br.readLine();
-        colas = linea.length();
+        columnas = linea.length();
 
         filas = 1;
-        while ((linea = br.readLine() != null)){
+        while ((linea = br.readLine()) != null){
             filas++;
         }
         br.close();
 
 
-        grid = new char[filas][colas];
+        grid = new char[filas][columnas];
         br = new BufferedReader(new FileReader(ruta));
         for (int i = 0; i < filas; i++){
             grid[i] = br.readLine().toCharArray();
@@ -45,7 +45,7 @@ public class Mapa {
         grafo = new Grafo();
 
         for(int i = 0; i < filas; i++){
-            for(int j = 0; j < colas; j++){
+            for(int j = 0; j < columnas; j++){
                 if (esTransitable(grid[i][j])){
                     String nodoActual = id(i, j);
                     grafo.agregarVertice(nodoActual);
@@ -66,16 +66,20 @@ public class Mapa {
     }
 
     private boolean fueraDeRango(int f, int c){
-        return f < 0 || f >= filas || c < 0 || c >= colas;
+        return f < 0 || f >= filas || c < 0 || c >= columnas;
     }
 
     private boolean esTransitable(char c){
-        return c != 'N';
+        return c == 'B' || c == 'R' || c == 'A' || c == 'V' || c == 'M';
     }
 
-    private int costo(char c){
-        if (c == 'R') return 5;
-        return 1;
+    private int costo(char c) {
+        switch (c) {
+            case 'R':
+                return 5;
+            default:
+                return 1;
+        }
     }
 
     private String id(int f, int c){
