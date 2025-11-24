@@ -151,6 +151,23 @@ public abstract class Vehiculo {
     }
 
     /**
+     * Consume 1 litro de nafta por cada movimiento del vehículo.
+     * Si no hay nafta, no baja de 0.
+     */
+    public void consumirNaftaPorMovimiento() {
+        if (nivelNafta > 0) {
+            nivelNafta --;
+        }
+    }
+
+    /**
+     * Suma 1 km al kilometraje cada vez que el vehículo se mueve.
+     */
+    public void sumarKilometro() {
+        kilometraje ++;
+    }
+
+    /**
      * Devuelve la información del vehículo en una cadena.
      * 
      * @return String con información del vehículo.

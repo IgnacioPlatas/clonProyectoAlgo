@@ -12,7 +12,7 @@ public class Mapa {
     private int filas;
     private int columnas;
 
-    public  Mapa(String ruta) throws IOException{
+    public Mapa(String ruta) throws IOException{
         cargarMapa(ruta);
         construirGrafo();
     }
