@@ -1,3 +1,4 @@
+package org.ayed.gta;
 /**
  * Representa una coordenada en un plano bidimensional.
  */
