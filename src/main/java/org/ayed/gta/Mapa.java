@@ -8,7 +8,7 @@ import java.io.IOException;
 
 public class Mapa {
     private char[][] grid;
-    private Grafo grafo;
+    private Grafo<String> grafo;
     private int filas;
     private int columnas;
 
@@ -20,10 +20,7 @@ public class Mapa {
     private void cargarMapa(String ruta) throws IOException{
         BufferedReader br = new BufferedReader(new FileReader(ruta));
 
-        String linea;
-        int contadorFilas = 0;
-
-        linea = br.readLine();
+        String linea = br.readLine();
         columnas = linea.length();
 
         filas = 1;
@@ -42,26 +39,31 @@ public class Mapa {
     }
 
     private void construirGrafo(){
-        grafo = new Grafo();
+        grafo = new Grafo<>();
 
         for(int i = 0; i < filas; i++){
             for(int j = 0; j < columnas; j++){
                 if (esTransitable(grid[i][j])){
-                    String nodoActual = id(i, j);
-                    grafo.agregarVertice(nodoActual);
+                    grafo.agregarVertice(id(i, j));
+                }
+            }
+        }
 
+        for (int i = 0; i < filas; i++){
+            for (int j = 0; j < columnas; j++){
+                if (esTransitable(grid[i][j])){
                     agregoSiEsTransitable(i, j, i+1, j);
-                    agregoSiEsTransitable(i, j, i-1, j);
                     agregoSiEsTransitable(i, j, i, j+1);
-                    agregoSiEsTransitable(i, j, i, j-1);
                 }
             }
         }
     }
 
     private void agregoSiEsTransitable(int i1, int j1, int i2, int j2){
-        if (!fueraDeRango(i2, j2) && esTransitable(grid[i2][j2])){
-            grafo.agregarArista(id(i1, j1), id(i2,j2), costo(grid[i2][j2]));
+        if (!fueraDeRango(i2, j2)){
+            if (esTransitable(grid[i2][j2])){
+                grafo.agregarArista(id(i1, j1), id(i2,j2), costo(grid[i2][j2]));
+            }
         }
     }
 
@@ -74,19 +76,14 @@ public class Mapa {
     }
 
     private int costo(char c) {
-        switch (c) {
-            case 'R':
-                return 5;
-            default:
-                return 1;
-        }
+        return (c == 'R') ? 5 : 1;
     }
 
     private String id(int f, int c){
         return f + "," + c;
     }
 
-    public Grafo getGrafo(){
+    public Grafo<String> getGrafo(){
         return grafo;
     }
 

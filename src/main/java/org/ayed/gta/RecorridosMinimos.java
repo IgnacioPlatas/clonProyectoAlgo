@@ -1,132 +1,152 @@
 package org.ayed.gta;
 
+import org.ayed.tda.grafo.Grafo;
 import org.ayed.tda.grafo.Heuristica;
 import org.ayed.tda.lista.Lista;
 import java.util.HashMap;
 import java.util.HashSet;
 
 public class RecorridosMinimos {
-    private Grafo grafo;
-    public RecorridosMinimos(Grafo g) {
+    private Grafo<String> grafo;
+    public RecorridosMinimos(Grafo<String> g){
         grafo = g;
+    }
+
+    public String bfs(String inicio, String fin){
+        if (inicio == null || fin == null) return null;
+
+        HashSet<String> visitados = new HashSet<>();
+        Lista<String> cola = new Lista<>();
+        HashMap<String,String> padre = new HashMap<>();
+
+        cola.agregar(inicio);
+        visitados.add(inicio);
+
+        while (!cola.vacio()){
+            String actual = cola.dato(0);
+            cola.eliminar(0);
+
+            if (actual.equals(fin)){
+                return reconstruirCamino(fin, padre);
+            }
+
+            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()){
+                if (!visitados.contains(vecino)){
+                    visitados.add(vecino);
+                    padre.put(vecino, actual);
+                    cola.agregar(vecino);
+                }
+            }
+        }
+
+        return null;
     }
 
     public String dijkstra(String inicio, String fin) {
         String resultado = null;
 
-        if (inicio != null && fin != null) {
-            resultado = grafo.caminoMinimo(inicio, fin);
+        if (inicio == null || fin == null) return null;
+
+        HashMap<String, Integer> dist = new HashMap<>();
+        HashMap<String, String> padre = new HashMap<>();
+        HashSet<String> visitados = new HashSet<>();
+
+        for(String v : grafo.vertices()){
+            dist.put(v, Integer.MAX_VALUE);
         }
 
-        return resultado;
-    }
+        dist.put(inicio, 0);
+        String actual = inicio;
+        while(actual != null){
+            if (actual.equals(fin)) {
+                return reconstruirCamino(fin, padre);
+            }
+            visitados.add(actual);
+            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()){
+                int peso = grafo.obtenerArista(actual, vecino);
+                int nuevaDist = dist.get(actual) + peso;
+                if(nuevaDist < dist.get(vecino)){
+                    dist.put(vecino, nuevaDist);
+                    padre.put(vecino, actual);
+                }
+            }
 
-    public String aStar(String inicio, String fin, Heuristica<String> heuristica) {
-        String resultado = null;
-
-        if (inicio != null && fin != null) {
-            HashSet<String> visitados = new HashSet<>();
-            HashMap<String, Integer> gScore = new HashMap<>();
-            HashMap<String, String> padres = new HashMap<>();
-
-            gScore.put(inicio, 0);
-            resultado = aStarRec(inicio, fin, heuristica, visitados, gScore, padres);
+            actual = null;
+            int mejor = Integer.MAX_VALUE;
+            for (String v : grafo.vertices()){
+                if (!visitados.contains(v) && dist.get(v) < mejor){
+                    mejor = dist.get(v);
+                    actual = v;
+                }
+            }
         }
 
-        return resultado;
+        return null;
     }
 
-    private String aStarRec(String actual, String fin,
-                            Heuristica<String> heuristica,
-                            HashSet<String> visitados,
-                            HashMap<String, Integer> gScore,
-                            HashMap<String, String> padres) {
+    public String aStar(String inicio, String fin, Heuristica<String> h) {
 
-        String resultado = null;
+        if (inicio == null || fin == null) return null;
 
-        if (actual.equals(fin)) {
-            resultado = reconstruirCamino(fin, padres);
-        } else {
+        HashSet<String> visitados = new HashSet<>();
+        HashMap<String,Integer> gScore = new HashMap<>();
+        HashMap<String,String> padre = new HashMap<>();
+
+        for (String v : grafo.vertices()) {
+            gScore.put(v, Integer.MAX_VALUE);
+        }
+        gScore.put(inicio, 0);
+
+        String actual = inicio;
+
+        while (actual != null) {
+
+            if (actual.equals(fin)) {
+                return reconstruirCamino(fin, padre);
+            }
+
             visitados.add(actual);
 
-            String mejorVecino = null;
+            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()) {
+                if (!visitados.contains(vecino)) {
+
+                    int peso = grafo.obtenerArista(actual, vecino);
+                    int tentative = gScore.get(actual) + peso;
+
+                    if (tentative < gScore.get(vecino)) {
+                        gScore.put(vecino, tentative);
+                        padre.put(vecino, actual);
+                    }
+                }
+            }
+
+            actual = null;
             int mejorF = Integer.MAX_VALUE;
 
-            String[] vertices = grafo.vertices();
-            for (int i = 0; i < vertices.length; i++) {
-                String vecino = vertices[i];
-
-                if (!visitados.contains(vecino)) {
-                    String caminoParcial = grafo.caminoMinimo(actual, vecino);
-                    int costoG = (gScore.get(actual) != null ? gScore.get(actual) : 0) + caminoParcial.length();
-                    int costoH = heuristica.calcularPuntaje(vecino, fin);
-                    int costoF = costoG + costoH;
-
-                    Integer gPrev = gScore.get(vecino);
-                    boolean actualizar = (gPrev == null || costoG < gPrev);
-
-                    if (actualizar) {
-                        gScore.put(vecino, costoG);
-                        padres.put(vecino, actual);
-                    }
-
-                    if (costoF < mejorF) {
-                        mejorF = costoF;
-                        mejorVecino = vecino;
-                    }
-                }
-            }
-
-            if (mejorVecino != null) {
-                resultado = aStarRec(mejorVecino, fin, heuristica, visitados, gScore, padres);
-            }
-        }
-
-        return resultado;
-    }
-
-    public String bfs(String inicio, String fin) {
-        String resultado = null;
-        if (inicio != null && fin != null) {
-            HashSet<String> visitados = new HashSet<>();
-            Lista<String> cola = new Lista<>();
-            HashMap<String, String> padres = new HashMap<>();
-
-            cola.agregar(inicio);
-            visitados.add(inicio);
-
-            while (!cola.vacio()) {
-                String actual = cola.dato(0); // primero
-                cola.eliminar(0);             // eliminarlo de la cola
-
-                if (actual.equals(fin)) {
-                    resultado = reconstruirCamino(fin, padres);
-                } else {
-                    String[] vertices = grafo.vertices();
-                    for (int i = 0; i < vertices.length; i++) {
-                        String vecino = vertices[i];
-                        if (!visitados.contains(vecino) && !grafo.caminoMinimo(actual, vecino).isEmpty()) {
-                            cola.agregar(vecino);
-                            visitados.add(vecino);
-                            padres.put(vecino, actual);
-                        }
+            for (String v : grafo.vertices()) {
+                if (!visitados.contains(v)) {
+                    int f = gScore.get(v) + h.calcularPuntaje(v, fin);
+                    if (f < mejorF) {
+                        mejorF = f;
+                        actual = v;
                     }
                 }
             }
         }
-        return resultado;
+
+        return null;
     }
 
-    private String reconstruirCamino(String fin, HashMap<String, String> padres) {
+    private String reconstruirCamino(String fin, HashMap<String,String> padres) {
         StringBuilder sb = new StringBuilder();
         reconstruirRec(fin, padres, sb);
         return sb.toString().trim();
     }
 
-    private void reconstruirRec(String actual, HashMap<String, String> padres, StringBuilder sb) {
-        String padre = padres.get(actual);
-        if (padre != null) {
-            reconstruirRec(padre, padres, sb);
+    private void reconstruirRec(String actual, HashMap<String,String> padres, StringBuilder sb) {
+        String p = padres.get(actual);
+        if (p != null) {
+            reconstruirRec(p, padres, sb);
         }
         sb.append(actual).append(" ");
     }

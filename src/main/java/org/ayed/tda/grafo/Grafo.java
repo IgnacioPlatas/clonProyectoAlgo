@@ -41,6 +41,10 @@ public class Grafo<T> {
         }
     }
 
+    public Set<T> vertices(){
+        return new HashSet<>(adyacencias.keySet());
+    }
+
     /**
      * Agrega un vértice no existente al grafo.
      *

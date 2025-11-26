@@ -1,15 +1,16 @@
 package org.ayed.gta;
 
 import org.ayed.tda.grafo.Heuristica;
+import org.ayed.tda.grafo.Grafo;
 
 public class Gps {
 
     private Coordenada posicionActual;
     private Coordenada destino;
-    private Grafo grafo;
+    private Grafo<String> grafo;
     private RecorridosMinimos recorridos;
 
-    public Gps(Coordenada posicionInicial, Grafo g) {
+    public Gps(Coordenada posicionInicial, Grafo<String> g) {
         posicionActual = posicionInicial;
         grafo = g;
         recorridos = new RecorridosMinimos(grafo);
@@ -36,51 +37,28 @@ public class Gps {
     }
 
     public String calcularRutaDijkstra() {
-        String ruta = null;
-
-        if (destino != null) {
-            String inicio = coordToId(posicionActual);
-            String fin = coordToId(destino);
-            ruta = recorridos.dijkstra(inicio, fin);
-        }
-
-        return ruta;
+        if (destino == null) return null;
+        String inicio = coordToId(posicionActual);
+        String fin = coordToId(destino);
+        return recorridos.dijkstra(inicio, fin);
     }
 
     public String calcularRutaAEstrella(Heuristica<String> h) {
-        String ruta = null;
-
-        if (destino != null) {
-            String inicio = coordToId(posicionActual);
-            String fin = coordToId(destino);
-            ruta = recorridos.aStar(inicio, fin, h);
-        }
-
-        return ruta;
+        if (destino == null) return null;
+        String inicio = coordToId(posicionActual);
+        String fin = coordToId(destino);
+        return recorridos.aStar(inicio, fin, h);
     }
 
     public boolean llegoAlDestino() {
-        boolean llego = false;
-
-        if (destino != null) {
-            if (posicionActual.distanciaA(destino) == 0) {
-                llego = true;
-            }
-        }
-
-        return llego;
+        return destino != null && posicionActual.distanciaA(destino) == 0;
     }
 
     public int distanciaDirecta() {
-        int r = -1;
-
-        if (destino != null) {
-            r = posicionActual.distanciaA(destino);
-        }
-
-        return r;
+        return (destino == null) ? -1 : posicionActual.distanciaA(destino);
     }
 
+    @Override
     public String toString() {
         return "GPS[pos=" + posicionActual + ", dest=" + destino + "]";
     }
