@@ -12,12 +12,12 @@ public class RecorridosMinimos {
         grafo = g;
     }
 
-    public String bfs(String inicio, String fin){
+    public Lista<String> bfs(String inicio, String fin){
         if (inicio == null || fin == null) return null;
 
         HashSet<String> visitados = new HashSet<>();
-        Lista<String> cola = new Lista<>();
         HashMap<String,String> padre = new HashMap<>();
+        Lista<String> cola = new Lista<>();
 
         cola.agregar(inicio);
         visitados.add(inicio);
@@ -42,8 +42,7 @@ public class RecorridosMinimos {
         return null;
     }
 
-    public String dijkstra(String inicio, String fin) {
-        String resultado = null;
+    public Lista<String> dijkstra(String inicio, String fin) {
 
         if (inicio == null || fin == null) return null;
 
@@ -64,18 +63,21 @@ public class RecorridosMinimos {
             visitados.add(actual);
             for (String vecino : grafo.obtenerAdyacentes(actual).keySet()){
                 int peso = grafo.obtenerArista(actual, vecino);
-                int nuevaDist = dist.get(actual) + peso;
-                if(nuevaDist < dist.get(vecino)){
-                    dist.put(vecino, nuevaDist);
-                    padre.put(vecino, actual);
+                if(dist.get(actual) != Integer.MAX_VALUE){
+                    int posible = dist.get(actual) + peso;
+                    if (posible < dist.get(vecino)){
+                        dist.put(vecino, posible);
+                        padre.put(vecino, actual);
+                    }
                 }
             }
 
             actual = null;
             int mejor = Integer.MAX_VALUE;
             for (String v : grafo.vertices()){
-                if (!visitados.contains(v) && dist.get(v) < mejor){
-                    mejor = dist.get(v);
+                int dv = dist.get(v);
+                if (!visitados.contains(v) && dv < mejor){
+                    mejor = dv;
                     actual = v;
                 }
             }
@@ -84,7 +86,7 @@ public class RecorridosMinimos {
         return null;
     }
 
-    public String aStar(String inicio, String fin, Heuristica<String> h) {
+    public Lista<String> aStar(String inicio, String fin, Heuristica<String> h) {
 
         if (inicio == null || fin == null) return null;
 
@@ -111,11 +113,12 @@ public class RecorridosMinimos {
                 if (!visitados.contains(vecino)) {
 
                     int peso = grafo.obtenerArista(actual, vecino);
-                    int tentative = gScore.get(actual) + peso;
-
-                    if (tentative < gScore.get(vecino)) {
-                        gScore.put(vecino, tentative);
-                        padre.put(vecino, actual);
+                    if (gScore.get(actual) != Integer.MAX_VALUE){
+                        int tentative = gScore.get(actual) + peso;
+                        if (tentative < gScore.get(vecino)) {
+                            gScore.put(vecino, tentative);
+                            padre.put(vecino, actual);
+                        }
                     }
                 }
             }
@@ -137,17 +140,17 @@ public class RecorridosMinimos {
         return null;
     }
 
-    private String reconstruirCamino(String fin, HashMap<String,String> padres) {
-        StringBuilder sb = new StringBuilder();
-        reconstruirRec(fin, padres, sb);
-        return sb.toString().trim();
+    private Lista<String> reconstruirCamino(String fin, HashMap<String,String> padre) {
+        Lista<String> camino = new Lista<>();
+        reconstruirRec(fin, padre, camino);
+        return camino;
     }
 
-    private void reconstruirRec(String actual, HashMap<String,String> padres, StringBuilder sb) {
-        String p = padres.get(actual);
+    private void reconstruirRec(String actual, HashMap<String,String> padre, Lista<String> lista) {
+        String p = padre.get(actual);
         if (p != null) {
-            reconstruirRec(p, padres, sb);
+            reconstruirRec(p, padre, lista);
         }
-        sb.append(actual).append(" ");
+        lista.agregar(actual);
     }
 }

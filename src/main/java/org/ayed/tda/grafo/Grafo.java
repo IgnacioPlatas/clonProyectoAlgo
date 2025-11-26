@@ -1,5 +1,7 @@
 package org.ayed.tda.grafo;
 
+import org.ayed.gta.Coordenada;
+
 import java.util.*;
 
 /**
@@ -43,6 +45,17 @@ public class Grafo<T> {
 
     public Set<T> vertices(){
         return new HashSet<>(adyacencias.keySet());
+    }
+    public boolean hayCongestion(Coordenada a, Coordenada b){
+        String origen = a.toString();
+        String destino = b.toString();
+
+        if (!adyacencias.containsKey(origen)) return false;
+        if (!adyacencias.get(origen).containsKey(destino)) return false;
+
+        int peso = adyacencias.get(origen).get(destino);
+
+        return peso > 1;
     }
 
     /**

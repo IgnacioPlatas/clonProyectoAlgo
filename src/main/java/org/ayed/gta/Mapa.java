@@ -62,8 +62,25 @@ public class Mapa {
     private void agregoSiEsTransitable(int i1, int j1, int i2, int j2){
         if (!fueraDeRango(i2, j2)){
             if (esTransitable(grid[i2][j2])){
-                grafo.agregarArista(id(i1, j1), id(i2,j2), costo(grid[i2][j2]));
+                String a = id(i1, j1);
+                String b = id(i2, j2);
+
+                int costoAB = costo(grid[i2][j2]);
+                int costoBA = costo(grid[i1][j1]);
+
+                grafo.agregarArista(a, b, costoAB);
+                grafo.agregarArista(b, a, costoBA);
             }
+        }
+    }
+
+    public void limpiarRecompensa(Coordenada c){
+        int x = c.getX();
+        int y = c.getY();
+        char[][] g = grid;
+
+        if (g[x][y] == 'M'){
+            g[x][y] = 'B';
         }
     }
 
