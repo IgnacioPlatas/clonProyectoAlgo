@@ -12,6 +12,14 @@ public class Jugador {
     private int creditosColeccionados = 0;
     private boolean coleccionoVehiculoExotico = false;
 
+    /**
+     * Constructor.
+     * @param inicio posición inicial del jugador
+     * @param v vehículo que utiliza el jugador
+     * @param m mapa en el que se desplaza
+     * @param w controlador de movimiento (WASD)
+     * @param r reloj del juego
+     */
     public Jugador(Coordenada inicio, Vehiculo v, Mapa m, Wasd w, RelojJuego r){
         this.posicion = inicio;
         this.vehiculo = v;
@@ -21,14 +29,32 @@ public class Jugador {
         this.gps = new Gps(inicio, m.getGrafo());
     }
 
+    /**
+     * Obtiene la posición actual del jugador.
+     *
+     * @return la coordenada donde se encuentra.
+     */
     public Coordenada getPosicion(){
         return posicion;
     }
 
+    /**
+     * Indica un nuevo destino al GPS del jugador.
+     *
+     * @param d coordenada destino.
+     */
     public void setDestino(Coordenada d){
         gps.setDestino(d);
     }
 
+    /**
+     * Intenta mover al jugador según una tecla WASD indicada.
+     * Realiza validaciones de terreno transitable, consumo de nafta,
+     * límites del mapa y detección de recompensas.
+     *
+     * @param tecla carácter 'W', 'A', 'S' o 'D'
+     * @return true si el movimiento fue válido, false en caso contrario
+     */
     public boolean intentarMoverJugador(char tecla){
         Coordenada nueva = calcularNuevaCoordenada(tecla);
         if (nueva == null) return false;
@@ -71,6 +97,15 @@ public class Jugador {
         return true;
     }
 
+    /**
+     * Calcula el costo de moverse entre dos celdas, considerando tipo de terreno
+     * y congestión de tráfico en el grafo del mapa.
+     *
+     * @param celda tipo de celda destino
+     * @param desde posición actual
+     * @param hasta posición destino
+     * @return costo total del movimiento
+     */
     private int obtenerCosto(char celda, Coordenada desde, Coordenada hasta){
         int costo = (celda == 'R') ? 5 : 1;
 
@@ -81,10 +116,22 @@ public class Jugador {
         return costo;
     }
 
+    /**
+     * Determina si una celda del mapa es transitable por el jugador.
+     *
+     * @param celda carácter del mapa
+     * @return true si es transitable, false si es un obstáculo
+     */
     private boolean esCeldaTransitable(char celda){
         return (celda == 'B' || celda == 'R' || celda == 'A' || celda == 'V' || celda == 'M');
     }
 
+    /**
+     * Calcula una nueva coordenada según la tecla WASD presionada.
+     *
+     * @param tecla W, A, S o D
+     * @return nueva coordenada estimada, o null si la tecla es inválida
+     */
     private Coordenada calcularNuevaCoordenada(char tecla){
         int x = posicion.getX();
         int y = posicion.getY();
@@ -98,6 +145,12 @@ public class Jugador {
         return null;
     }
 
+    /**
+     * Detecta y aplica una recompensa si la celda contiene un ítem especial.
+     * Puede otorgar créditos o un vehículo exótico.
+     *
+     * @param celda celda actual del jugador
+     */
     public void detectarRecompensa(char celda){
         if (celda == 'M') {
             double prob = Math.random();
@@ -114,6 +167,12 @@ public class Jugador {
         }
     }
 
+    /**
+     * Aplica las recompensas obtenidas al completar una misión,
+     * incluyendo dinero, créditos y (si corresponde) vehículos exóticos.
+     *
+     * @param mision misión que el jugador completó
+     */
     public void aplicarRecompensasDeMision(Mision mision){
         System.out.println("Mision completada, coleccionaste:");
         System.out.println("Ganaste $" + mision.getRecompensaDinero());
@@ -128,6 +187,10 @@ public class Jugador {
         coleccionoVehiculoExotico = false;
     }
 
+    /**
+     * Muestra por consola la ruta óptima desde la posición actual
+     * hasta el destino configurado en el GPS, calculada mediante Dijkstra.
+     */
     public void mostrarRutaOptima(){
         Lista<Coordenada> ruta = gps.getRutaOptimaDijkstra();
         System.out.println("Ruta Optima: ");

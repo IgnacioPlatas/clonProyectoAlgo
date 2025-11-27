@@ -5,11 +5,18 @@ import org.ayed.tda.vector.Vector;
 public class Concesionario {
     private Vector<Vehiculo> inventario;
 
+    /**
+     * Constructor
+     */
     public Concesionario(){
         inventario = new Vector<Vehiculo>();
         cargarInventario();
     }
 
+    /**
+     * Carga el inventario con vehículos predeterminados (autos y motos).
+     * Método privado utilizado en el constructor.
+     */
     private void cargarInventario(){
         inventario.agregar(new Auto("Peugeot 306", 2000, 50));
         inventario.agregar(new Auto("Peugeot 307", 2500, 55));
@@ -28,7 +35,12 @@ public class Concesionario {
         inventario.agregar(new Moto("Nagasaki Shinobi",1600, 25));
     }
 
-
+    /**
+     * Busca vehículos en el inventario cuyo nombre contenga la cadena indicada.
+     *
+     * @param nombre Subcadena a buscar en el nombre del vehículo.
+     * @return Vector de vehículos encontrados que coinciden con la búsqueda.
+     */
     public Vector<Vehiculo> buscarVehiculoPorNombre(String nombre){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();
 
@@ -43,6 +55,13 @@ public class Concesionario {
         return encontrados;
     }
 
+    /**
+     * Busca vehículos en el inventario cuya marca (primer palabra del nombre) coincida
+     * con la cadena indicada.
+     *
+     * @param nombre Marca a buscar.
+     * @return Vector de vehículos encontrados de la marca indicada.
+     */
     public Vector<Vehiculo> buscarVehiculoPorMarca(String nombre){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();
 
@@ -58,6 +77,16 @@ public class Concesionario {
         return encontrados;
     }
 
+    /**
+     * Permite comprar un vehículo por su nombre.
+     * Verifica que exista en el inventario, que no sea exótico y que el jugador tenga suficiente dinero.
+     * Si la compra es exitosa, agrega el vehículo al garaje del jugador y lo elimina del inventario.
+     *
+     * @param nombre Nombre exacto del vehículo a comprar.
+     * @param garaje Garaje del jugador donde se agregará el vehículo comprado.
+     * @param dineroJugador Cantidad de dinero disponible del jugador.
+     * @return El vehículo comprado si la operación fue exitosa, o null si no se pudo comprar.
+     */
     public Vehiculo comprarVehiculoPorNombre(String nombre, Garaje garaje, int dineroJugador){
         Vehiculo encontrado = null;
         int indice = -1;
@@ -98,6 +127,9 @@ public class Concesionario {
 
     }
 
+    /**
+     * Muestra por consola todos los vehículos disponibles en el inventario del concesionario.
+     */
     public void mostrarInventario(){
         for (int i = 0; i < inventario.tamanio(); i++){
             System.out.println(inventario.dato(i));

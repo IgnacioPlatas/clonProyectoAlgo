@@ -97,7 +97,6 @@ public class Mision {
         return c == 'B' || c == 'R' || c == 'A' || c == 'V' || c == 'M';
     }
 
-    // ===== Getters y Setters =====
     public Dificultad getDificultad() { return dificultad; }
     public int getTiempoLimite() { return tiempoLimite; }
     public int getRecompensaDinero() { return recompensaDinero; }

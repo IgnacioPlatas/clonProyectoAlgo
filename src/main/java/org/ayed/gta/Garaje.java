@@ -5,7 +5,7 @@ import org.ayed.tda.lista.Lista;
 import org.ayed.tda.lista.Cola;
 
 public class Garaje {
-    // ===== CONSTANTES =====
+
     private static final int COSTO_POR_ESPACIO = 50;
     private static final int COSTO_POR_LITRO = 1;
 

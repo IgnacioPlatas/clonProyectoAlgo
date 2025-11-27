@@ -12,11 +12,27 @@ public class Mapa {
     private int filas;
     private int columnas;
 
+    /**
+     * Constructor.
+     * Crea un mapa a partir de un archivo de texto.
+     * El archivo debe representar la grilla del mapa,
+     * donde cada carácter indica el tipo de celda.
+     *
+     * @param ruta ruta del archivo de mapa
+     * @throws IOException si el archivo no puede ser leído
+     */
     public Mapa(String ruta) throws IOException{
         cargarMapa(ruta);
         construirGrafo();
     }
 
+    /**
+     * Carga la grilla de caracteres desde un archivo de texto.
+     * Cada línea representa una fila del mapa.
+     *
+     * @param ruta archivo desde donde se carga el mapa
+     * @throws IOException si ocurre un error al leer el archivo
+     */
     private void cargarMapa(String ruta) throws IOException{
         BufferedReader br = new BufferedReader(new FileReader(ruta));
 
@@ -38,6 +54,11 @@ public class Mapa {
         br.close();
     }
 
+    /**
+     * Construye el grafo basado en la grilla cargada.
+     * Se agregan vértices por cada celda transitable,
+     * y aristas bidireccionales entre celdas vecinas transitables.
+     */
     private void construirGrafo(){
         grafo = new Grafo<>();
 
@@ -58,7 +79,14 @@ public class Mapa {
             }
         }
     }
-
+    /**
+     * Agrega una arista bidireccional entre dos celdas si ambas son transitables.
+     *
+     * @param i1 fila inicial
+     * @param j1 columna inicial
+     * @param i2 fila destino
+     * @param j2 columna destino
+     */
     private void agregoSiEsTransitable(int i1, int j1, int i2, int j2){
         if (!fueraDeRango(i2, j2)){
             if (esTransitable(grid[i2][j2])){
@@ -74,6 +102,12 @@ public class Mapa {
         }
     }
 
+    /**
+     * Limpia la recompensa de la celda si contiene una 'M'.
+     * La celda se transforma en 'B' (bloque común).
+     *
+     * @param c coordenada donde se limpiará la recompensa
+     */
     public void limpiarRecompensa(Coordenada c){
         int x = c.getX();
         int y = c.getY();
@@ -84,26 +118,62 @@ public class Mapa {
         }
     }
 
+    /**
+     * Determina si una celda está fuera del rango de la grilla.
+     *
+     * @param f fila
+     * @param c columna
+     * @return true si está fuera de la grilla, false si está dentro
+     */
     private boolean fueraDeRango(int f, int c){
         return f < 0 || f >= filas || c < 0 || c >= columnas;
     }
 
+    /**
+     * Indica si un carácter del mapa representa una celda transitable.
+     *
+     * @param c carácter de la celda
+     * @return true si es transitable, false si es un obstáculo
+     */
     private boolean esTransitable(char c){
         return c == 'B' || c == 'R' || c == 'A' || c == 'V' || c == 'M';
     }
 
+    /**
+     * Devuelve el costo de transitar por una celda según su tipo.
+     *
+     * @param c carácter que representa el tipo de celda
+     * @return costo entero del movimiento
+     */
     private int costo(char c) {
         return (c == 'R') ? 5 : 1;
     }
 
+    /**
+     * Devuelve una representación en String para identificar una celda en el grafo.
+     *
+     * @param f fila
+     * @param c columna
+     * @return identificación en formato "fila,columna"
+     */
     private String id(int f, int c){
         return f + "," + c;
     }
 
+    /**
+     * Devuelve el grafo construido a partir del mapa.
+     *
+     * @return grafo del mapa
+     */
     public Grafo<String> getGrafo(){
         return grafo;
     }
 
+    /**
+     * Devuelve la grilla completa del mapa.
+     *
+     * @return matriz de caracteres que representa el mapa
+     */
     public char[][] getGrid(){
         return grid;
     }

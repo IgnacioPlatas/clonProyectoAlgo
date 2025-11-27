@@ -8,10 +8,25 @@ import java.util.HashSet;
 
 public class RecorridosMinimos {
     private Grafo<String> grafo;
+
+    /**
+     * Constructor.
+     * Crea una instancia que trabajará sobre el grafo indicado.
+     *
+     * @param g grafo sobre el cual se aplicarán los algoritmos de recorrido mínimo
+     */
     public RecorridosMinimos(Grafo<String> g){
         grafo = g;
     }
 
+    /**
+     * Realiza una búsqueda en anchura (BFS) desde un vértice de inicio hasta uno final.
+     * Es útil cuando el grafo no tiene pesos o cuando se busca el menor número de pasos.
+     *
+     * @param inicio vértice inicial
+     * @param fin vértice destino
+     * @return lista con el camino desde inicio hasta fin, o null si no existe camino
+     */
     public Lista<String> bfs(String inicio, String fin){
         if (inicio == null || fin == null) return null;
 
@@ -42,6 +57,14 @@ public class RecorridosMinimos {
         return null;
     }
 
+    /**
+     * Implementación del algoritmo de Dijkstra para grafos con pesos positivos.
+     * Calcula el camino de menor costo desde el vértice inicial al final.
+     *
+     * @param inicio vértice de origen
+     * @param fin vértice destino
+     * @return lista con el camino mínimo o null si no existe
+     */
     public Lista<String> dijkstra(String inicio, String fin) {
 
         if (inicio == null || fin == null) return null;
@@ -86,6 +109,15 @@ public class RecorridosMinimos {
         return null;
     }
 
+    /**
+     * Implementación del algoritmo A* (A estrella), una búsqueda informada que
+     * combina costo real + heurística para encontrar caminos eficientes.
+     *
+     * @param inicio vértice de origen
+     * @param fin vértice destino
+     * @param h función heurística para estimar el costo al destino
+     * @return lista con el camino encontrado o null si no existe
+     */
     public Lista<String> aStar(String inicio, String fin, Heuristica<String> h) {
 
         if (inicio == null || fin == null) return null;
@@ -140,12 +172,27 @@ public class RecorridosMinimos {
         return null;
     }
 
+    /**
+     * Reconstruye el camino desde el vértice final hacia atrás utilizando el
+     * mapa de padres generado por el algoritmo.
+     *
+     * @param fin vértice destino
+     * @param padre mapa que indica el predecesor de cada vértice
+     * @return lista con el camino completo desde el inicio al fin
+     */
     private Lista<String> reconstruirCamino(String fin, HashMap<String,String> padre) {
         Lista<String> camino = new Lista<>();
         reconstruirRec(fin, padre, camino);
         return camino;
     }
 
+    /**
+     * Método recursivo auxiliar para reconstruir el camino.
+     *
+     * @param actual vértice actual
+     * @param padre mapa de padres
+     * @param lista lista donde se agregan los vértices del camino
+     */
     private void reconstruirRec(String actual, HashMap<String,String> padre, Lista<String> lista) {
         String p = padre.get(actual);
         if (p != null) {
