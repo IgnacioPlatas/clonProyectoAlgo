@@ -20,11 +20,11 @@ public class ManejadorMisiones {
     /**
      * Genera una misión aleatoria de la dificultad indicada y la agrega al manejador.
      * 
-     * @param dificultad Dificultad de la misión a generar.
+     * @param dificultad Dificultad de la misión a generar. Debe ser un valor del enum {@link Mision.Dificultad}
      * @param mapa Mapa sobre el cual generar la misión.
      * @throws ExcepcionMision si se supera la capacidad máxima.
      */
-    public void generarMision(Dificultad dificultad, Mapa mapa) {
+    public void generarMision(Mision.Dificultad dificultad, Mapa mapa) {
         if (cantidad >= misiones.length) {
             throw new ExcepcionMision("No se puede generar más misiones, capacidad llena.");
         }
