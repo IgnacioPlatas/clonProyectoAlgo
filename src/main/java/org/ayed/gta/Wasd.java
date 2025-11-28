@@ -3,75 +3,57 @@ package org.ayed.gta;
 public class Wasd {
     private RelojJuego reloj;
 
-    /**
-     * Constructor
-     *
-     * @param reloj El reloj del juego que permitirá avanzar el tiempo con cada movimiento.
-     */
-    public Wasd(RelojJuego reloj) {
+    public Wasd(RelojJuego reloj){
         this.reloj = reloj;
     }
 
     /**
-     * Procesa un movimiento del jugador según la tecla ingresada.
-     * Las teclas válidas son: W, A, S y D (mayúsculas o minúsculas).
+     * Procesa el movimiento del jugador: consume nafta, suma km y avanza tiempo.
      *
-     * Si hay nafta disponible, se realiza el movimiento y se actualiza el estado
-     * del vehículo y del reloj. Si no, muestra un mensaje indicando que no es posible moverse.
+     * Jugador YA validó si se puede mover y YA calculó la coordenada.
      *
-     * @param tecla    Tecla presionada por el jugador.
-     * @param vehiculo Vehículo que se está utilizando para moverse.
-     * @param costoCalle Costo o tiempo base de la calle recorrida
+     * @param vehiculo  el vehículo usado
+     * @param costoCalle costo base del terreno
      */
-    public void mover(char tecla, Vehiculo vehiculo, double costoCalle) {
+    public void procesarMovimiento(Vehiculo vehiculo, int costoCalle){
 
-        // Primero verificamos si se puede mover por tiempo
+        boolean valido = true;
+
+
         if (reloj.tiempoAgotado()) {
-            System.out.println("¡La misión falló! Te quedaste sin tiempo.");
-        } else {
-            switch (Character.toUpperCase(tecla)) {
+            System.out.println("¡La misión falló! No queda tiempo.");
+            valido = false;
+        }
 
-                case 'W':
-                case 'A':
-                case 'S':
-                case 'D':
-                    if (vehiculo.getNivelNafta() <= 0) {
-                        System.out.println("¡La misión falló! Te quedaste sin nafta.");
-                    } else {
 
-                        vehiculo.consumirNaftaPorMovimiento();
+        if (valido && vehiculo.getNivelNafta() <= 0) {
+            System.out.println("¡Sin nafta!");
+            valido = false;
+        }
 
-                        vehiculo.sumarKilometro();
 
-                        double tiempoNecesario = costoCalle / vehiculo.getVelocidadMaxima();
+        if (valido && vehiculo.getVelocidadMaxima() <= 0){
+            System.out.println("Velocidad inválida: no se puede calcular tiempo.");
+            valido = false;
+        }
 
-                        reloj.avanzar(tiempoNecesario);
+        if (valido) {
 
-                        System.out.println("Movimiento realizado: " + tecla);
-                        mostrarEstado(vehiculo);
 
-                        if (reloj.tiempoAgotado()) {
-                            System.out.println("¡La misión falló! Tiempo agotado.");
-                        }
-                    }
+            vehiculo.consumirNaftaPorMovimiento();
 
-                    break;
 
-                default:
-                    System.out.println("Tecla no válida.");
+            vehiculo.sumarKilometro();
+
+
+            double tiempo = (double) costoCalle / vehiculo.getVelocidadMaxima();
+            reloj.avanzar(tiempo);
+
+            if (reloj.tiempoAgotado()) {
+                System.out.println("¡Tiempo agotado!");
+                valido = false;
             }
         }
-    }
 
-    /**
-     * Muestra por consola el estado actual del vehículo y del tiempo
-     *
-     * @param vehiculo Vehículo del cual se mostrará el estado actual.
-     */
-    private void mostrarEstado(Vehiculo vehiculo) {
-        System.out.println("Nafta: " + vehiculo.getNivelNafta());
-        System.out.println("Kilómetros: " + vehiculo.getKilometraje());
-        System.out.println("Tiempo: " + reloj.getMinutos() + " min");
     }
 }
-
