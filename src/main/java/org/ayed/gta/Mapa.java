@@ -136,7 +136,7 @@ public class Mapa {
      * @return true si es transitable, false si es un obstáculo
      */
     private boolean esTransitable(char c){
-        return c == 'B' || c == 'R' || c == 'A' || c == 'V' || c == 'M';
+        return c == 'C' || c == 'T' || c == 'R' || c == 'S' || c == 'D';
     }
 
     /**
@@ -176,6 +176,18 @@ public class Mapa {
      */
     public char[][] getGrid(){
         return grid;
+    }
+
+    public int getFilas() {
+        return filas;
+    }
+
+    public int getColumnas() {
+        return columnas;
+    }
+
+    public char getCelda(int fila, int columna) {
+        return grid[fila][columna];
     }
 
 }

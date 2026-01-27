@@ -1,102 +1,130 @@
 package org.ayed.gta;
 
-import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
+import javafx.scene.control.Label;
+import javafx.scene.control.Alert;
+import javafx.application.Platform;
 
 public class JugadorFX extends Pane {
 
     private Mapa mapa;
     private Vehiculo vehiculo;
-    private RelojJuego reloj;
 
-    private int fila = 0;
-    private int columna = 0;
+    private int fila;
+    private int columna;
 
-    private Rectangle jugador;
     private final int TAM = 40;
 
-    public JugadorFX(Mapa mapa, Vehiculo vehiculo, RelojJuego reloj) {
+    private Label jugador;
+
+    private boolean terminado = false; //para frenar el juego
+
+    public JugadorFX(Mapa mapa, Vehiculo vehiculo) {
         this.mapa = mapa;
         this.vehiculo = vehiculo;
-        this.reloj = reloj;
 
-        dibujarMapa();
+        buscarSalida();
+
+        setPrefSize(mapa.getColumnas() * TAM, mapa.getFilas() * TAM);
+
         crearJugador();
+        dibujarJugador();
 
         setFocusTraversable(true);
-        setOnKeyPressed(e -> manejarTeclado(e.getCode()));
+        setOnKeyPressed(this::mover);
     }
 
-    private void dibujarMapa() {
-        char[][] grid = mapa.getGrid();
-
-        for (int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[0].length; j++) {
-
-                Rectangle celda = new Rectangle(TAM, TAM);
-                celda.setX(j * TAM);
-                celda.setY(i * TAM);
-
-                switch (grid[i][j]) {
-                    case 'B':
-                        celda.setFill(Color.LIGHTGRAY);
-                        break;
-                    case 'R':
-                        celda.setFill(Color.DARKGRAY);
-                        break;
-                    case 'M':
-                        celda.setFill(Color.GOLD);
-                        break;
-                    default:
-                        celda.setFill(Color.BLACK);
-                        break;
+    private void buscarSalida() {
+        for (int f = 0; f < mapa.getFilas(); f++) {
+            for (int c = 0; c < mapa.getColumnas(); c++) {
+                if (mapa.getCelda(f, c) == 'S') {
+                    fila = f;
+                    columna = c;
                 }
-
-                getChildren().add(celda);
             }
         }
     }
 
     private void crearJugador() {
-        jugador = new Rectangle(TAM - 10, TAM - 10);
-        jugador.setFill(Color.RED);
-        actualizarJugador();
+        jugador = new Label(obtenerIconoVehiculo());
+        jugador.setStyle("-fx-font-size: 28px;");
         getChildren().add(jugador);
     }
 
-    private void manejarTeclado(KeyCode code) {
-        int nuevaFila = fila;
-        int nuevaCol = columna;
+    private String obtenerIconoVehiculo() {
+        String icono = "🚗";
 
-        if (code == KeyCode.W) nuevaFila--;
-        if (code == KeyCode.S) nuevaFila++;
-        if (code == KeyCode.A) nuevaCol--;
-        if (code == KeyCode.D) nuevaCol++;
+        if (vehiculo instanceof Moto) {
+            icono = "🏍️";
+        } else if (vehiculo instanceof Exotico) {
+            icono = "🏎️";
+        }
 
-        if (puedeMover(nuevaFila, nuevaCol)) {
-            fila = nuevaFila;
-            columna = nuevaCol;
+        return icono;
+    }
 
-            int costo = 1;
-            Wasd wasd = new Wasd(reloj);
-            wasd.procesarMovimiento(vehiculo, costo);
+    private void dibujarJugador() {
+        jugador.setLayoutX(columna * TAM + 5);
+        jugador.setLayoutY(fila * TAM + 5);
+    }
 
-            actualizarJugador();
-            System.out.println("Nafta: " + vehiculo.getNivelNafta() +
-                    " Tiempo: " + reloj.getMinutos());
+    private void mover(KeyEvent e) {
+
+        boolean puedeMover = true;
+
+        if (terminado) {
+            puedeMover = false;
+        }
+
+        if (puedeMover) {
+            int nuevaFila = fila;
+            int nuevaCol = columna;
+
+            switch (e.getCode()) {
+                case W: nuevaFila--; break;
+                case S: nuevaFila++; break;
+                case A: nuevaCol--; break;
+                case D: nuevaCol++; break;
+            }
+
+            if (puedeMoverse(nuevaFila, nuevaCol)) {
+                fila = nuevaFila;
+                columna = nuevaCol;
+                dibujarJugador();
+
+                if (mapa.getCelda(fila, columna) == 'D') {
+                    terminarJuego();
+                }
+            }
         }
     }
 
-    private boolean puedeMover(int f, int c) {
-        char[][] g = mapa.getGrid();
-        if (f < 0 || f >= g.length || c < 0 || c >= g[0].length) return false;
-        return g[f][c] != 'X';
+    private void terminarJuego() {
+        terminado = true;
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Fin del juego");
+        alert.setHeaderText(null);
+        alert.setContentText("¡Llegaste al destino!");
+
+        alert.showAndWait();
+
+        Platform.exit(); //cierra el juego
     }
 
-    private void actualizarJugador() {
-        jugador.setX(columna * TAM + 5);
-        jugador.setY(fila * TAM + 5);
+    private boolean puedeMoverse(int f, int c) {
+        boolean sePuede = true;
+
+        if (f < 0 || f >= mapa.getFilas() || c < 0 || c >= mapa.getColumnas()) {
+            sePuede = false;
+        } else {
+            char celda = mapa.getCelda(f, c);
+            if (celda == 'E') {
+                sePuede = false;
+            }
+        }
+
+        return sePuede;
     }
 }
