@@ -69,6 +69,12 @@ public class JugadorFX extends Pane {
         jugador.setLayoutY(fila * TAM + 5);
     }
 
+    public void setPosicion(int fila, int columna) {
+        this.fila = fila;
+        this.columna = columna;
+        dibujarJugador();
+    }
+
     private void mover(KeyEvent e) {
 
         boolean puedeMover = true;
