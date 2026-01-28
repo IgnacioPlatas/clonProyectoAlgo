@@ -2,7 +2,9 @@ package org.ayed;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.layout.Pane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
@@ -10,23 +12,17 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import org.ayed.gta.*;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 
 public class Main extends Application {
 
-    private Label errorLabel;
     private Garaje garaje;
 
     @Override
-    public void start(Stage stage) throws Exception {
-
-        garaje = new Garaje();
-
-        Vehiculo vehiculo1 = new Exotico("Lambo", 1000, 50, 4);
-        Vehiculo vehiculo2 = new Moto("Yamaha", 500, 30, 2);
-        garaje.agregarVehiculo(vehiculo1);
-        garaje.agregarVehiculo(vehiculo2);
-
+    public void start(Stage stage) {
         Scene menu = crearMenu(stage);
         stage.setTitle("GTA MISIONES");
         stage.setScene(menu);
@@ -35,140 +31,129 @@ public class Main extends Application {
 
     private Scene crearMenu(Stage stage) {
         Label titulo = new Label("GTA MISIONES");
-        Button botonEmpezar = new Button("Empezar");
-        Button botonCargarPartida = new Button("Cargar Partida");
+        Button botonNueva = new Button("Nueva Partida");
+        Button botonCargar = new Button("Cargar Partida");
         Button botonSalir = new Button("Salir");
 
-        errorLabel = new Label();
+        botonNueva.setOnAction(e -> iniciarPartidaNueva(stage));
 
-        botonEmpezar.setOnAction(e -> {
-            opcionesDelJuego(stage);
-        });
+        botonCargar.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Archivos de partida", "*.txt")
+            );
 
-        botonCargarPartida.setOnAction(e -> {
-            System.out.println("Cargando Partida");
+            File archivo = fileChooser.showOpenDialog(stage);
+            if (archivo != null) {
+                cargarPartida(stage, archivo);
+            }
         });
 
         botonSalir.setOnAction(e -> stage.close());
 
-        VBox diseño = new VBox(20, titulo, botonEmpezar, botonCargarPartida, botonSalir);
-        diseño.setAlignment(Pos.CENTER);
+        VBox root = new VBox(20, titulo, botonNueva, botonCargar, botonSalir);
+        root.setAlignment(Pos.CENTER);
+        return new Scene(root, 600, 400);
+    }
+    // PARTIDA NUEVA
+    private void iniciarPartidaNueva(Stage stage) {
+        garaje = new Garaje();
+        garaje.setCreditos(500);
 
-        return new Scene(diseño, 600, 400);
+        garaje.agregarVehiculo(new Exotico("Lambo", 1000, 50, 4));
+        garaje.agregarVehiculo(new Moto("Yamaha", 500, 30, 2));
+
+        abrirGaraje(stage);
     }
 
-    private void opcionesDelJuego(Stage stage){
-        Label titulo = new Label("Opciones de Juego");
-        Button botonGaraje = new Button("Garaje");
-        Button botonMisiones = new Button("Misiones");
-        Button botonSalir = new Button("Salir");
 
-        botonGaraje.setOnAction(e -> {
-            abrirGaraje(stage);
-        });
+    private void abrirGaraje(Stage stage) {
+        VBox root = new VBox(10);
+        root.setAlignment(Pos.CENTER);
 
-        botonMisiones.setOnAction(e -> {
-            System.out.println("Abriendo Misiones");
-        });
+        Label titulo = new Label("GARAJE");
+        Label creditos = new Label("Créditos: $" + garaje.getCreditos());
+        Label vehiculos = new Label(garaje.mostrarVehiculos());
 
-        botonSalir.setOnAction(e -> stage.close());
+        Button jugar = new Button("Jugar misión");
+        jugar.setOnAction(e -> iniciarJuego(stage));
 
-        VBox diseñoDeOpcionesJuego = new VBox(20, titulo, botonGaraje, botonMisiones, botonSalir);
-        diseñoDeOpcionesJuego.setAlignment(Pos.CENTER);
-
-        Scene escenaDeOpcionesJuego = new Scene(diseñoDeOpcionesJuego, 600, 400);
-        stage.setScene(escenaDeOpcionesJuego);
+        root.getChildren().addAll(titulo, creditos, vehiculos, jugar);
+        stage.setScene(new Scene(root, 600, 400));
     }
 
-    private void abrirGaraje(Stage stage){
-        VBox contenedorGarje = new VBox(10);
-        Label tituloGaraje = new Label("Garaje");
+    // JUEGO
+    private void iniciarJuego(Stage stage) {
+        try {
+            Mapa mapa = new Mapa("mapa.txt");
+            Vehiculo vehiculo = garaje.getVehiculos().dato(0);
 
-        Label tituloVehiculos = new Label("Vehiculos en el garaje:");
-        VBox listaVehiculos = new VBox(5);
+            JugadorFX jugador = new JugadorFX(mapa, vehiculo);
+            MapaFX mapaFX = new MapaFX(mapa);
 
-        for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
-            Vehiculo vehiculo = garaje.getVehiculos().dato(i);
-            Label informacionVehiculo = new Label(vehiculo.toString());
-            listaVehiculos.getChildren().add(informacionVehiculo);
+            Pane root = new Pane();
+            root.getChildren().addAll(mapaFX, jugador);
+
+            Scene escena = new Scene(root, 800, 600);
+            stage.setScene(escena);
+            jugador.requestFocus();
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
-
-        Label espacioDisponible = new Label("Espacio Disponible: " + (garaje.getCapacidadMaxima() - garaje.ocupados()) + "/" + garaje.getCapacidadMaxima());
-        Label creditos = new Label("Creditos: $" + garaje.getCreditos());
-
-        Button botonCargarNafta = new Button("Cargar Nafta");
-        botonCargarNafta.setOnAction(e -> {
-            if (!garaje.getVehiculos().vacio()){
-                Vehiculo vehiculo = garaje.getVehiculos().dato(0);
-                int costo = vehiculo.cargarNafta(10);
-                if (costo > 0){
-                    System.out.println("Cargaste nafta por $" + costo);
-                } else {
-                    System.out.println("No hay suficiente espacio en el tanque");
-                }
-            } else {
-                System.out.println("No hay vehiculos en el garaje");
-            }
-        });
-
-        Button botonComprarEspacios = new Button("Comprar Espacios");
-        botonComprarEspacios.setOnAction(e -> {
-            int precioEspacio = 500;
-            if (garaje.getCreditos() >= precioEspacio){
-                garaje.comprarEspacios(1);
-                System.out.println("Compraste un espacio adicional por $" + precioEspacio);
-            } else {
-                System.out.println("No tienes suficientes creditos para comprar un espacio");
-            }
-        });
-
-        Button botonComprarVehiculo = new Button("Comprar Vehiculo");
-        botonComprarVehiculo.setOnAction(e -> {
-            int precioVehiculo = 1000;
-            if (garaje.getCreditos() >= precioVehiculo){
-                Vehiculo nuevoVehiculo = new Exotico("Ferrari", precioVehiculo, 50, 4);
-                garaje.agregarVehiculo(nuevoVehiculo);
-                System.out.println("Compraste un nuevo vehiculo" + nuevoVehiculo.getNombre());
-                listaVehiculos.getChildren().add(new Label(nuevoVehiculo.toString()));
-            } else {
-                System.out.println("No tienes suficientes creditos para comprar un vehiculo");
-            }
-        });
-
-        Button botonSalir = new Button("Salir");
-        botonSalir.setOnAction(e -> stage.setScene(crearMenu(stage)));
-
-        contenedorGarje.getChildren().addAll(tituloGaraje, tituloVehiculos, listaVehiculos, espacioDisponible, creditos, botonCargarNafta, botonComprarEspacios, botonComprarVehiculo, botonSalir);
-        contenedorGarje.setAlignment(Pos.CENTER);
-
-        Scene escenaGaraje = new Scene(contenedorGarje, 600, 400);
-        stage.setScene(escenaGaraje);
     }
 
-    private Scene crearEscenaJuego(Stage stage) throws IOException {
-        Mapa mapa = new Mapa("mapa.txt");
+    // CARGAR PARTIDA
+    private void cargarPartida(Stage stage, File archivo) {
+        garaje = new Garaje();
 
-        // Crear vehículo (por ahora fijo)
-        Vehiculo vehiculo = new Exotico("Lambo", 1000, 50, 4);
-        // o:
-        // Vehiculo vehiculo = new Moto("Yamaha", 500, 30, 2);
-        // Vehiculo vehiculo = new Auto("Fiat", 300, 20, 4);
+        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
+            String linea;
 
-        // Crear vista del mapa
-        MapaFX mapaFX = new MapaFX(mapa);
+            while ((linea = br.readLine()) != null) {
+                String[] partes = linea.split("=");
 
-        // Crear jugador
-        JugadorFX jugadorFX = new JugadorFX(mapa, vehiculo);
+                switch (partes[0]) {
+                    case "creditos":
+                        garaje.setCreditos(Integer.parseInt(partes[1]));
+                        break;
 
-        // Contenedor raíz (superpone mapa y jugador)
-        Pane root = new Pane();
-        root.getChildren().addAll(mapaFX, jugadorFX);
+                    case "vehiculo":
+                        String[] d = partes[1].split(",");
 
-        // Escena
-        Scene scene = new Scene(root);
-        jugadorFX.requestFocus();
+                        TipoVehiculo tipo = TipoVehiculo.valueOf(d[0]);
+                        String nombre = d[1];
+                        int precio = Integer.parseInt(d[2]);
+                        int capacidad = Integer.parseInt(d[3]);
+                        int nafta = Integer.parseInt(d[4]);
+                        int km = Integer.parseInt(d[5]);
 
-        return scene;
+                        Vehiculo v;
+
+                        if (tipo == TipoVehiculo.EXOTICO) {
+                            v = new Exotico(nombre, precio, capacidad, 4);
+                        }
+                        else if (tipo == TipoVehiculo.MOTO) {
+                            v = new Moto(nombre, precio, capacidad,2);
+                        }
+                        else {
+                            v = new Auto(nombre, precio, capacidad);
+                        }
+
+
+                        v.cargarNafta(nafta);
+                        v.setKilometraje(km);
+
+                        garaje.agregarVehiculo(v);
+                        break;
+                }
+            }
+
+            abrirGaraje(stage);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public static void main(String[] args) {
