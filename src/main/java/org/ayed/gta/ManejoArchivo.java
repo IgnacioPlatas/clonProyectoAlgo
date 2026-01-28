@@ -68,7 +68,7 @@ public class ManejoArchivo {
                         break;
 
                     case "Moto":
-                        v = new Moto(nombre, precio, capacidadNafta);
+                        v = new Moto(nombre, precio, capacidadNafta, cantRuedas);
                         break;
 
                     case "Exotico":

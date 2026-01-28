@@ -28,11 +28,11 @@ public class Concesionario {
         inventario.agregar(new Auto("Lamborghini Urus",5000, 60));
         inventario.agregar(new Auto("Lamborghini Aventador",4000, 50));
 
-        inventario.agregar(new Moto("Oppressor MK II",2000, 30));
-        inventario.agregar(new Moto("Bati 801",1500, 20));
-        inventario.agregar(new Moto("Hakuchou Drag",2100, 30));
-        inventario.agregar(new Moto("Shotaro",2500, 40));
-        inventario.agregar(new Moto("Nagasaki Shinobi",1600, 25));
+        inventario.agregar(new Moto("Oppressor MK II",2000, 30, 2));
+        inventario.agregar(new Moto("Bati 801",1500, 20, 2));
+        inventario.agregar(new Moto("Hakuchou Drag",2100, 30, 2));
+        inventario.agregar(new Moto("Shotaro",2500, 40, 2));
+        inventario.agregar(new Moto("Nagasaki Shinobi",1600, 25, 2));
     }
 
     /**

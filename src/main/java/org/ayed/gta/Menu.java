@@ -97,7 +97,9 @@ public class Menu {
                 break;
 
             case "MOTO":
-                v = new Moto(nombre, precio, capacidadNafta);
+                System.out.print("Cantidad de ruedas: ");
+                int rueda = Integer.parseInt(sc.nextLine());
+                v = new Moto(nombre, precio, capacidadNafta, rueda);
                 break;
 
             case "EXOTICO":
