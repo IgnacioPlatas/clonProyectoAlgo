@@ -7,6 +7,7 @@ public class Menu {
     private Garaje garaje;
     private Scanner sc;
 
+
     public Menu(Garaje garaje) {
         this.garaje = garaje;
         this.sc = new Scanner(System.in);

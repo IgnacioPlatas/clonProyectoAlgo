@@ -104,6 +104,9 @@ public abstract class Vehiculo {
      * @return nivelNafta el nivel de nafta.
      */
     public int getNivelNafta() { return nivelNafta;}
+
+    public int getNafta(){ return nivelNafta;}
+
     /**
      * Calcula el costo de mantenimiento diario de cada vehículo.
      */

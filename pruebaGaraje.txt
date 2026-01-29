@@ -1,0 +1,4 @@
+Creditos =300
+Vehiculo =EXOTICO,Lambo,1000,50,0,0
+Vehiculo =MOTO,Yamaha,500,30,0,0
+Vehiculo =AUTO,bbbb,200,25,0,0

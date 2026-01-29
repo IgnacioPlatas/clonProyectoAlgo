@@ -2,20 +2,16 @@ package org.ayed;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import org.ayed.gta.*;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 
 public class Main extends Application {
 
@@ -49,7 +45,16 @@ public class Main extends Application {
             }
         });
 
-        botonSalir.setOnAction(e -> stage.close());
+        botonSalir.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
+            File archivo = fileChooser.showSaveDialog(stage);
+
+            if (archivo != null){
+                guardarPartida(archivo);
+            }
+            stage.close();
+        });
 
         VBox root = new VBox(20, titulo, botonNueva, botonCargar, botonSalir);
         root.setAlignment(Pos.CENTER);
@@ -80,10 +85,85 @@ public class Main extends Application {
         }
 
         Button jugar = new Button("Jugar misión");
+        Button agregarVehiculo = new Button("Agregar Vehiculo");
+        agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
         jugar.setOnAction(e -> dificultasMision(stage));
 
-        root.getChildren().addAll(titulo, creditos, vehiculos, jugar);
+        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo);
         stage.setScene(new Scene(root, 600, 400));
+    }
+
+    private void ventanaAgregarVehiculo(Stage stage){
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Agregar Vehiculo");
+        dialog.setHeaderText("Ingrese los datos del vehiculo: ");
+
+        TextField nombreVehiculo = new TextField();
+        nombreVehiculo.setPromptText("Nombre del vehiculo");
+
+        TextField tipoVehiculo = new TextField();
+        tipoVehiculo.setPromptText("Tipo del vehiculo (AUTO, MOTO, EXOTICO)");
+
+        TextField precioVehiculo = new TextField();
+        precioVehiculo.setPromptText("Precio");
+
+        TextField capacidadNaftaVehiculo = new TextField();
+        capacidadNaftaVehiculo.setPromptText("Capacidad de nafta ");
+
+        VBox vBox = new VBox(10, new Label("Nombre: "), nombreVehiculo, new Label("Tipo:"), tipoVehiculo, new Label("Precio:"), precioVehiculo, new Label("Capacidad de Nafta:"), capacidadNaftaVehiculo);
+        dialog.getDialogPane().setContent(vBox);
+
+        ButtonType agregarBoton = new ButtonType("Agregar", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelarBoton = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().setAll(agregarBoton, cancelarBoton);
+
+        dialog.showAndWait().ifPresent(response ->{
+            if (response == agregarBoton){
+                try {
+                    String nombre = nombreVehiculo.getText();
+                    String tipo = tipoVehiculo.getText().toUpperCase();
+                    int precio = Integer.parseInt(precioVehiculo.getText());
+                    int capacidadNafta = Integer.parseInt(capacidadNaftaVehiculo.getText());
+
+
+                    if (garaje.getCreditos() >= precio) {
+                        Vehiculo v = null;
+
+                        // Crear el vehículo según el tipo
+                        switch (tipo) {
+                            case "AUTO":
+                                v = new Auto(nombre, precio, capacidadNafta);
+                                break;
+                            case "MOTO":
+                                v = new Moto(nombre, precio, capacidadNafta, 2); // Por defecto 2 ruedas
+                                break;
+                            case "EXOTICO":
+                                v = new Exotico(nombre, precio, capacidadNafta, 4); // Por defecto 4 ruedas
+                                break;
+                            default:
+                                new Alert(Alert.AlertType.ERROR, "Tipo inválido. Debe ser AUTO, MOTO o EXOTICO.", ButtonType.OK).showAndWait();
+                                return;
+                        }
+
+                        garaje.agregarVehiculo(v);
+                        garaje.setCreditos(garaje.getCreditos() - precio);
+
+                        FileChooser fileChooser = new FileChooser();
+                        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
+                        File archivo = fileChooser.showSaveDialog(stage);
+                        if (archivo != null) {
+                            guardarPartida(archivo);
+                            new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
+                        }
+                        abrirGaraje(stage);
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "No tienes suficientes creditos", ButtonType.OK).showAndWait();
+                    }
+                } catch (NumberFormatException e){
+                    new Alert(Alert.AlertType.ERROR, "Ingresaste datos invalidos", ButtonType.OK).showAndWait();
+                }
+            }
+        });
     }
 
     private void dificultasMision(Stage stage){
@@ -134,7 +214,7 @@ public class Main extends Application {
             hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
             hud.getChildren().addAll(jugador.getLabelNafta(), jugador.getLabelTiempo());
 
-            javafx.scene.layout.HBox root = new javafx.scene.layout.HBox();
+            HBox root = new HBox();
             root.getChildren().addAll(mapaPane, hud);
 
             Scene escena = new Scene(root, 1000, 600);
@@ -142,6 +222,22 @@ public class Main extends Application {
             jugador.requestFocus();
 
         } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void guardarPartida(File archivo){
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(archivo))) {
+            writer.write("Creditos =" + garaje.getCreditos());
+            writer.newLine();
+
+            for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
+                Vehiculo v = garaje.getVehiculos().dato(i);
+                String tipo = v.getClass().getSimpleName().toUpperCase();
+                writer.write("Vehiculo =" + tipo + "," + v.getNombre() + "," + v.getPrecio() + "," + v.getCapacidadNafta() + "," + v.getNafta() + "," + v.getKilometraje());
+                writer.newLine();
+            }
+        } catch (IOException e){
             e.printStackTrace();
         }
     }
@@ -156,33 +252,37 @@ public class Main extends Application {
             while ((linea = br.readLine()) != null) {
                 String[] partes = linea.split("=");
 
-                switch (partes[0]) {
-                    case "creditos":
-                        garaje.setCreditos(Integer.parseInt(partes[1]));
+                switch (partes[0].trim()) {
+                    case "Creditos":
+                        garaje.setCreditos(Integer.parseInt(partes[1].trim()));
                         break;
 
-                    case "vehiculo":
-                        String[] d = partes[1].split(",");
+                    case "Vehiculo":
+                        String[] datos = partes[1].split(",");
 
-                        TipoVehiculo tipo = TipoVehiculo.valueOf(d[0]);
-                        String nombre = d[1];
-                        int precio = Integer.parseInt(d[2]);
-                        int capacidad = Integer.parseInt(d[3]);
-                        int nafta = Integer.parseInt(d[4]);
-                        int km = Integer.parseInt(d[5]);
+                        TipoVehiculo tipo = TipoVehiculo.valueOf(datos[0].toUpperCase());
+                        String nombre = datos[1];
+                        int precio = Integer.parseInt(datos[2]);
+                        int capacidad = Integer.parseInt(datos[3]);
+                        int nafta = Integer.parseInt(datos[4]);
+                        int km = Integer.parseInt(datos[5]);
 
                         Vehiculo v;
 
-                        if (tipo == TipoVehiculo.EXOTICO) {
-                            v = new Exotico(nombre, precio, capacidad, 4);
-                        }
-                        else if (tipo == TipoVehiculo.MOTO) {
-                            v = new Moto(nombre, precio, capacidad,2);
-                        }
-                        else {
-                            v = new Auto(nombre, precio, capacidad);
-                        }
+                        switch (tipo){
+                            case EXOTICO:
+                                v = new Exotico(nombre, precio, capacidad, 4);
+                                break;
+                            case MOTO:
+                                v = new Moto(nombre, precio, capacidad, 2);
+                                break;
+                            case AUTO:
+                                v = new Auto(nombre, precio, capacidad);
+                                break;
+                            default:
+                                throw new IllegalArgumentException("Tipo incorrecto de vehiculo: " + tipo);
 
+                        }
 
                         v.cargarNafta(nafta);
                         v.setKilometraje(km);
