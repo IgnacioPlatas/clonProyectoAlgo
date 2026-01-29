@@ -87,14 +87,19 @@ public class Main extends Application {
         try {
             Mapa mapa = new Mapa("mapa.txt");
             Vehiculo vehiculo = garaje.getVehiculos().dato(0);
-
-            JugadorFX jugador = new JugadorFX(mapa, vehiculo);
+            vehiculo.cargarNaftaCompleta();
+            RelojJuego reloj = new RelojJuego(40);
             MapaFX mapaFX = new MapaFX(mapa);
-
-            Pane root = new Pane();
-            root.getChildren().addAll(mapaFX, jugador);
-
-            Scene escena = new Scene(root, 800, 600);
+            JugadorFX jugador = new JugadorFX(mapa, vehiculo, mapaFX, reloj, garaje);
+            Pane mapaPane = new Pane();
+            mapaPane.getChildren().addAll(mapaFX, jugador);
+            VBox hud = new VBox(20);
+            hud.setPrefWidth(150);
+            hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
+            hud.getChildren().addAll(jugador.getLabelNafta(), jugador.getLabelTiempo());
+            javafx.scene.layout.HBox root = new javafx.scene.layout.HBox();
+            root.getChildren().addAll(mapaPane, hud);
+            Scene escena = new Scene(root, 1000, 600);
             stage.setScene(escena);
             jugador.requestFocus();
 
