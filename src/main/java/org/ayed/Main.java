@@ -2,7 +2,7 @@ package org.ayed;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
+import javafx.scene.control.ListView;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -73,32 +73,70 @@ public class Main extends Application {
 
         Label titulo = new Label("GARAJE");
         Label creditos = new Label("Créditos: $" + garaje.getCreditos());
-        Label vehiculos = new Label(garaje.mostrarVehiculos());
+
+        ListView<String> vehiculos = new ListView<>();
+        for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
+            vehiculos.getItems().add(garaje.getVehiculos().dato(i).toString());
+        }
 
         Button jugar = new Button("Jugar misión");
-        jugar.setOnAction(e -> iniciarJuego(stage));
+        jugar.setOnAction(e -> dificultasMision(stage));
 
         root.getChildren().addAll(titulo, creditos, vehiculos, jugar);
         stage.setScene(new Scene(root, 600, 400));
     }
 
+    private void dificultasMision(Stage stage){
+        Label titulo = new Label("Dificultad de la Mision");
+        Button facil = new Button("Mision Facil");
+        Button moderada = new Button("Mision moderada");
+        Button dificil = new Button("Mision dificil");
+
+        facil.setOnAction(e -> iniciarJuego(stage, "FACIL"));
+        moderada.setOnAction(e -> iniciarJuego(stage, "MODERADA"));
+        dificil.setOnAction(e -> iniciarJuego(stage, "DIFICIL"));
+
+        VBox root = new VBox(20, titulo, facil, moderada, dificil);
+        root.setAlignment(Pos.CENTER);
+        Scene escena = new Scene(root, 600, 400);
+        stage.setScene(escena);
+    }
+
     // JUEGO
-    private void iniciarJuego(Stage stage) {
+    private void iniciarJuego(Stage stage, String dificultad) {
         try {
-            Mapa mapa = new Mapa("mapa.txt");
+            Mapa mapa;
+            switch (dificultad){
+                case "FACIL":
+                    mapa = new Mapa("mapa.txt");
+                    break;
+                case "MODERADA":
+                    mapa = new Mapa("mapa.txt");
+                    break;
+                case "DIFICIL":
+                    mapa = new Mapa("mapa.txt");
+                    break;
+                default:
+                    throw new IllegalArgumentException("Dificultad no valida");
+            }
+
             Vehiculo vehiculo = garaje.getVehiculos().dato(0);
             vehiculo.cargarNaftaCompleta();
             RelojJuego reloj = new RelojJuego(40);
             MapaFX mapaFX = new MapaFX(mapa);
             JugadorFX jugador = new JugadorFX(mapa, vehiculo, mapaFX, reloj, garaje);
+
             Pane mapaPane = new Pane();
             mapaPane.getChildren().addAll(mapaFX, jugador);
+
             VBox hud = new VBox(20);
             hud.setPrefWidth(150);
             hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
             hud.getChildren().addAll(jugador.getLabelNafta(), jugador.getLabelTiempo());
+
             javafx.scene.layout.HBox root = new javafx.scene.layout.HBox();
             root.getChildren().addAll(mapaPane, hud);
+
             Scene escena = new Scene(root, 1000, 600);
             stage.setScene(escena);
             jugador.requestFocus();
