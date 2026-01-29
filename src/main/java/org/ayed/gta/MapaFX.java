@@ -4,6 +4,8 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import org.ayed.gta.Mapa;
+import org.ayed.tda.lista.Lista;
+import org.ayed.gta.Coordenada;
 
 public class MapaFX extends Pane {
 
@@ -33,6 +35,27 @@ public class MapaFX extends Pane {
                 }
 
                 r.setStroke(Color.BLACK);
+                getChildren().add(r);
+            }
+        }
+    }
+    public void mostrarRuta(Lista<Coordenada> ruta) {
+        getChildren().clear(); // borrar todo
+        dibujar();             // volver a dibujar el mapa base
+
+        if (ruta != null) {
+            for (int i = 0; i < ruta.tamanio(); i++) {
+                Coordenada c = ruta.dato(i);
+
+                Rectangle r = new Rectangle(
+                        c.getY() * TAM,
+                        c.getX() * TAM,
+                        TAM,
+                        TAM
+                );
+
+                r.setFill(Color.LIGHTSKYBLUE);
+                r.setOpacity(0.4);
                 getChildren().add(r);
             }
         }
