@@ -170,6 +170,10 @@ public abstract class Vehiculo {
         kilometraje ++;
     }
 
+    public String getIcono() {
+        return "🚗";
+    }
+
     /**
      * Devuelve la información del vehículo en una cadena.
      * 

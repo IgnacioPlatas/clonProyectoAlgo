@@ -27,4 +27,9 @@ public class Exotico extends Vehiculo {
         }
         return costoRuedas + capacidadNafta * 1 + 100;
     }
+    @Override
+    public String getIcono() {
+        return "🏎️";
+    }
+
 }
