@@ -48,14 +48,7 @@ public class Main extends Application {
         });
 
         botonSalir.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
-            File archivo = fileChooser.showSaveDialog(stage);
-
-            if (archivo != null){
-                guardarPartida(archivo);
-            }
-            stage.close();
+            Platform.exit();
         });
 
         VBox root = new VBox(20, titulo, botonNueva, botonCargar, botonSalir);
@@ -251,7 +244,8 @@ public class Main extends Application {
                         reloj,
                         garaje,
                         recompensaDinero,
-                        recompensaCreditos
+                        recompensaCreditos,
+                        () -> abrirGaraje(stage)
                 );
 
 

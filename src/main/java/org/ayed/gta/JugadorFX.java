@@ -22,17 +22,16 @@ public class JugadorFX extends Pane {
     private boolean terminado = false;
     private Label labelNafta;
     private Label labelTiempo;
-
     private int recompensaDinero;
     private int recompensaCreditos;
-
+    private Runnable volverAGaraje;
     private boolean ganoVehiculoExotico = false;
     private Garaje garaje;
     private Lista<Coordenada> recompensasTomadas = new Lista<>();
 
     public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX,
                      RelojJuego reloj, Garaje garaje,
-                     int recompensaDinero, int recompensaCreditos) {
+                     int recompensaDinero, int recompensaCreditos, Runnable volverAGaraje) {
 
         this.mapa = mapa;
         this.vehiculo = vehiculo;
@@ -41,6 +40,7 @@ public class JugadorFX extends Pane {
         this.garaje = garaje;
         this.recompensaDinero = recompensaDinero;
         this.recompensaCreditos = recompensaCreditos;
+        this.volverAGaraje = volverAGaraje;
 
         buscarSalida();
         destino = buscarDestino();
@@ -201,17 +201,34 @@ public class JugadorFX extends Pane {
                         (ganoVehiculoExotico ? "\n¡Obtuviste un vehículo exótico!" : "")
         );
         alert.showAndWait();
-        Platform.exit();
+        volverAGaraje.run();
     }
 
     private void perderJuego(String mensaje) {
         terminado = true;
+
+        if (garaje != null) {
+            int penalizacion = recompensaCreditos;
+
+            int nuevosCreditos = garaje.getCreditos() - penalizacion;
+
+            if (nuevosCreditos < 0) {
+                nuevosCreditos = 0;
+            }
+
+            garaje.setCreditos(nuevosCreditos);
+        }
+
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
-        alert.setContentText(mensaje);
+        alert.setContentText(
+                mensaje +
+                        "\nPerdiste " + recompensaCreditos + " créditos"
+        );
         alert.showAndWait();
-        Platform.exit();
+
+        volverAGaraje.run();
     }
 
         private boolean puedeMoverse ( int f, int c){
