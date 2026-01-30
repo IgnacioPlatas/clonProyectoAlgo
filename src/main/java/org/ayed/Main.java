@@ -1,5 +1,6 @@
 package org.ayed;
 
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -10,6 +11,10 @@ import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import org.ayed.gta.*;
 
 import java.io.*;
@@ -29,6 +34,7 @@ public class Main extends Application {
 
     private Scene crearMenu(Stage stage) {
         Label titulo = new Label("GTA MISIONES");
+
         Button botonNueva = new Button("Nueva Partida");
         Button botonCargar = new Button("Cargar Partida");
         Button botonSalir = new Button("Salir");
@@ -47,14 +53,80 @@ public class Main extends Application {
             }
         });
 
-        botonSalir.setOnAction(e -> {
-            Platform.exit();
-        });
+        botonSalir.setOnAction(e -> Platform.exit());
 
-        VBox root = new VBox(20, titulo, botonNueva, botonCargar, botonSalir);
+        titulo.setStyle(
+                "-fx-font-size: 40px;" +
+                        "-fx-text-fill: #ff3b6f;" +
+                        "-fx-font-weight: bold;"
+        );
+
+
+        String estiloBoton =
+                "-fx-font-size: 18px;" +
+                        "-fx-background-color: #0f172a;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 10 30 10 30;" +
+                        "-fx-border-color: #ff3b6f;" +
+                        "-fx-border-radius: 20;" +
+                        "-fx-border-width: 2;";
+
+
+        String estiloHover =
+                "-fx-font-size: 18px;" +
+                        "-fx-background-color: #ff3b6f;" +
+                        "-fx-text-fill: black;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-padding: 10 30 10 30;" +
+                        "-fx-border-color: white;" +
+                        "-fx-border-radius: 20;" +
+                        "-fx-border-width: 2;";
+
+        botonNueva.setStyle(estiloBoton);
+        botonCargar.setStyle(estiloBoton);
+        botonSalir.setStyle(estiloBoton);
+
+        botonNueva.setOnMouseEntered(e -> botonNueva.setStyle(estiloHover));
+        botonNueva.setOnMouseExited(e -> botonNueva.setStyle(estiloBoton));
+
+        botonCargar.setOnMouseEntered(e -> botonCargar.setStyle(estiloHover));
+        botonCargar.setOnMouseExited(e -> botonCargar.setStyle(estiloBoton));
+
+        botonSalir.setOnMouseEntered(e -> botonSalir.setStyle(estiloHover));
+        botonSalir.setOnMouseExited(e -> botonSalir.setStyle(estiloBoton));
+
+        VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
-        return new Scene(root, 600, 400);
+
+
+        root.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #050014, #0b0020, #12002e);"
+        );
+
+        ImageView gif = null;
+        try {
+            gif = new ImageView(new Image(new FileInputStream("gta.gif")));
+            gif.setFitWidth(320);
+            gif.setPreserveRatio(true);
+            gif.setOpacity(0.9);
+        } catch (FileNotFoundException e) {
+            System.out.println("No se encontró gta.gif");
+        }
+
+        root.getChildren().add(titulo);
+
+        if (gif != null) {
+            root.getChildren().add(gif);
+        }
+
+        root.getChildren().addAll(botonNueva, botonCargar, botonSalir);
+
+        return new Scene(root, 650, 500);
     }
+
+
+
     // PARTIDA NUEVA
     private void iniciarPartidaNueva(Stage stage) {
         garaje = new Garaje();

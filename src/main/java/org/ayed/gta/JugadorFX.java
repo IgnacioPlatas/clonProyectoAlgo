@@ -28,6 +28,8 @@ public class JugadorFX extends Pane {
     private boolean ganoVehiculoExotico = false;
     private Garaje garaje;
     private Lista<Coordenada> recompensasTomadas = new Lista<>();
+    private boolean ganoEnRosa = false;
+    private int bonusCreditos = 0;
 
     public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX,
                      RelojJuego reloj, Garaje garaje,
@@ -149,14 +151,14 @@ public class JugadorFX extends Pane {
 
         if (!yaTomada && celdaActual == 'R') {
             recompensasTomadas.agregar(pos);
-            if (!ganoVehiculoExotico && (fila + columna) % 7 == 0) {
-                ganoVehiculoExotico = true;
-            }
         }
 
         fila = nuevaFila;
         columna = nuevaCol;
         dibujarJugador();
+        if (mapa.getCelda(fila, columna) == 'R') {
+            ganoEnRosa = true;
+        }
 
         gps.moverA(new Coordenada(fila, columna));
         Lista<Coordenada> ruta = gps.getRutaOptima("dijkstra", null);
@@ -172,6 +174,34 @@ public class JugadorFX extends Pane {
 
         actualizarHUD();
     }
+    private void darRecompensaRosa() {
+        int chance = (int) (Math.random() * 100);
+
+        if (chance < 85) {
+            bonusCreditos = 500 + (int)(Math.random() * 500);
+            garaje.setCreditos(garaje.getCreditos() + bonusCreditos);
+        } else {
+            Vehiculo exotico = crearExoticoAleatorio();
+            garaje.agregarVehiculo(exotico);
+            ganoVehiculoExotico = true;
+        }
+    }
+    private Vehiculo crearExoticoAleatorio() {
+        int r = (int)(Math.random() * 3);
+        Vehiculo exotico;
+        switch (r) {
+            case 0:
+                exotico = new Exotico("Ferrari", 0, 70, 4);
+                break;
+            case 1:
+                exotico = new Exotico("Lamborghini", 0, 80, 4);
+                break;
+            default:
+                exotico = new Exotico("Bugatti", 0, 100, 4);
+                break;
+        }
+        return exotico;
+    }
 
     public Label getLabelNafta() {
         return labelNafta;
@@ -186,8 +216,8 @@ public class JugadorFX extends Pane {
 
         if (garaje != null) {
             garaje.setCreditos(garaje.getCreditos() + recompensaCreditos);
-            if (ganoVehiculoExotico) {
-                garaje.agregarVehiculo(new Exotico("Exotico Recompensa", 0, 50, 4));
+            if (ganoEnRosa) {
+                darRecompensaRosa();
             }
         }
 
@@ -198,7 +228,8 @@ public class JugadorFX extends Pane {
                 "¡Llegaste al destino!" +
                         "\nDinero ganado: $" + recompensaDinero +
                         "\nCréditos ganados: " + recompensaCreditos +
-                        (ganoVehiculoExotico ? "\n¡Obtuviste un vehículo exótico!" : "")
+                        (bonusCreditos > 0 ? "\nBonus rosa: +" + bonusCreditos + " créditos" : "")
+                        + (ganoVehiculoExotico ? "\n¡Ganaste un vehículo exótico rosa!" : "")
         );
         alert.showAndWait();
     }
