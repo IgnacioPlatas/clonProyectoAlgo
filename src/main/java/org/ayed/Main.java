@@ -283,7 +283,7 @@ public class Main extends Application {
                 Scene escena = new Scene(root, 1000, 600);
                 stage.setScene(escena);
                 jugador.requestFocus();
-                
+
             }
 
         } catch (IOException e) {
