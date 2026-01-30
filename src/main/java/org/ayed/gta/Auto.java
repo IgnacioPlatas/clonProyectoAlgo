@@ -24,4 +24,8 @@ public class Auto extends Vehiculo {
         costo += (kilometraje / 1000) * 10;
         return costo;
     }
+    @Override
+    public String getIcono() {
+        return "🚗";
+    }
 }

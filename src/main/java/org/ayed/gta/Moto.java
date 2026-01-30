@@ -25,4 +25,9 @@ public class Moto extends Vehiculo {
         costo += (kilometraje / 500) * 10;
         return costo;
     }
+    @Override
+    public String getIcono() {
+        return "🏍️";
+    }
+
 }

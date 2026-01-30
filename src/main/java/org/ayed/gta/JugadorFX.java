@@ -22,22 +22,31 @@ public class JugadorFX extends Pane {
     private boolean terminado = false;
     private Label labelNafta;
     private Label labelTiempo;
-    private int creditosGanados = 0;
+
+    private int recompensaDinero;
+    private int recompensaCreditos;
+
     private boolean ganoVehiculoExotico = false;
     private Garaje garaje;
     private Lista<Coordenada> recompensasTomadas = new Lista<>();
 
-    public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX, RelojJuego reloj, Garaje garaje) {
+    public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX,
+                     RelojJuego reloj, Garaje garaje,
+                     int recompensaDinero, int recompensaCreditos) {
+
         this.mapa = mapa;
         this.vehiculo = vehiculo;
         this.mapaFX = mapaFX;
         this.reloj = reloj;
         this.garaje = garaje;
+        this.recompensaDinero = recompensaDinero;
+        this.recompensaCreditos = recompensaCreditos;
 
         buscarSalida();
         destino = buscarDestino();
         gps = new Gps(new Coordenada(fila, columna), mapa.getGrafo());
         gps.setDestino(destino);
+
         Lista<Coordenada> rutaInicial = gps.getRutaOptima("dijkstra", null);
         mapaFX.mostrarRuta(rutaInicial);
 
@@ -64,7 +73,6 @@ public class JugadorFX extends Pane {
 
     private Coordenada buscarDestino() {
         Coordenada destino = null;
-
         for (int f = 0; f < mapa.getFilas(); f++) {
             for (int c = 0; c < mapa.getColumnas(); c++) {
                 if (mapa.getCelda(f, c) == 'D') {
@@ -72,7 +80,6 @@ public class JugadorFX extends Pane {
                 }
             }
         }
-
         return destino;
     }
 
@@ -83,27 +90,23 @@ public class JugadorFX extends Pane {
     }
 
     private String obtenerIconoVehiculo() {
-        String icono = "🚗"; // valor por defecto
-
-        if (vehiculo instanceof Moto) {
-            icono = "🏍️";
-        } else if (vehiculo instanceof Exotico) {
-            icono = "🏎️";
-        }
-
-        return icono;
+        return vehiculo.getIcono();
     }
 
     private void crearHUD() {
-        labelNafta = new Label("⛽ Nafta: " + vehiculo.getNivelNafta() + "/" + vehiculo.getCapacidadNafta());
-        labelTiempo = new Label("⏱ Tiempo: " + reloj.getMinutos() + "/" + reloj.getLimiteTiempo());
+        labelNafta = new Label();
+        labelTiempo = new Label();
+
         labelNafta.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
         labelTiempo.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
+
         labelNafta.setLayoutX(10);
         labelNafta.setLayoutY(10);
         labelTiempo.setLayoutX(10);
         labelTiempo.setLayoutY(30);
+
         getChildren().addAll(labelNafta, labelTiempo);
+        actualizarHUD();
     }
 
     private void actualizarHUD() {
@@ -117,67 +120,59 @@ public class JugadorFX extends Pane {
     }
 
     private void mover(KeyEvent e) {
-        if (!terminado) {
+        if (terminado) return;
 
-            int nuevaFila = fila;
-            int nuevaCol = columna;
+        int nuevaFila = fila;
+        int nuevaCol = columna;
 
-            // switch "viejo"
-            switch (e.getCode()) {
-                case W: nuevaFila--; break;
-                case S: nuevaFila++; break;
-                case A: nuevaCol--; break;
-                case D: nuevaCol++; break;
-            }
+        switch (e.getCode()) {
+            case W: nuevaFila--; break;
+            case S: nuevaFila++; break;
+            case A: nuevaCol--; break;
+            case D: nuevaCol++; break;
+        }
 
-            if (puedeMoverse(nuevaFila, nuevaCol)) {
+        if (!puedeMoverse(nuevaFila, nuevaCol)) return;
 
-                // ⛽ nafta y km
-                vehiculo.consumirNaftaPorMovimiento();
-                vehiculo.sumarKilometro();
+        vehiculo.consumirNaftaPorMovimiento();
+        vehiculo.sumarKilometro();
 
-                // ⏱ tiempo según congestión
-                char celdaActual = mapa.getGrid()[nuevaFila][nuevaCol];
-                double tiempoMovimiento = (celdaActual == 'T') ? 5 : 1;
-                reloj.avanzar(tiempoMovimiento);
+        char celdaActual = mapa.getCelda(nuevaFila, nuevaCol);
+        double tiempoMovimiento = (celdaActual == 'T') ? 5 : 1;
+        reloj.avanzar(tiempoMovimiento);
 
-                // 💰 recompensas
-                Coordenada pos = new Coordenada(nuevaFila, nuevaCol);
-                boolean yaTomada = false;
-                for (int i = 0; i < recompensasTomadas.tamanio(); i++) {
-                    yaTomada = yaTomada || recompensasTomadas.dato(i).equals(pos);
-                }
+        Coordenada pos = new Coordenada(nuevaFila, nuevaCol);
+        boolean yaTomada = false;
+        for (int i = 0; i < recompensasTomadas.tamanio(); i++) {
+            if (recompensasTomadas.dato(i).equals(pos)) yaTomada = true;
+        }
 
-                if (!yaTomada && celdaActual == 'R') {
-                    creditosGanados += 100;
-                    recompensasTomadas.agregar(pos);
-
-                    if (!ganoVehiculoExotico && (fila + columna) % 7 == 0) {
-                        ganoVehiculoExotico = true;
-                    }
-                }
-
-                // actualizar posición
-                fila = nuevaFila;
-                columna = nuevaCol;
-                dibujarJugador();
-                gps.moverA(new Coordenada(fila, columna));
-                Lista<Coordenada> ruta = gps.getRutaOptima("dijkstra", null);
-                mapaFX.mostrarRuta(ruta);
-
-                // fin de juego
-                if (vehiculo.getNivelNafta() <= 0) {
-                    perderJuego("Te quedaste sin nafta 😢");
-                } else if (reloj.tiempoAgotado()) {
-                    perderJuego("Se acabó el tiempo ⏱");
-                } else if (celdaActual == 'D') {
-                    terminarJuego();
-                }
-
-                actualizarHUD();
+        if (!yaTomada && celdaActual == 'R') {
+            recompensasTomadas.agregar(pos);
+            if (!ganoVehiculoExotico && (fila + columna) % 7 == 0) {
+                ganoVehiculoExotico = true;
             }
         }
+
+        fila = nuevaFila;
+        columna = nuevaCol;
+        dibujarJugador();
+
+        gps.moverA(new Coordenada(fila, columna));
+        Lista<Coordenada> ruta = gps.getRutaOptima("dijkstra", null);
+        mapaFX.mostrarRuta(ruta);
+
+        if (vehiculo.getNivelNafta() <= 0) {
+            perderJuego("Te quedaste sin nafta 😢");
+        } else if (reloj.tiempoAgotado()) {
+            perderJuego("Se acabó el tiempo ⏱");
+        } else if (celdaActual == 'D') {
+            terminarJuego();
+        }
+
+        actualizarHUD();
     }
+
     public Label getLabelNafta() {
         return labelNafta;
     }
@@ -190,7 +185,7 @@ public class JugadorFX extends Pane {
         terminado = true;
 
         if (garaje != null) {
-            garaje.setCreditos(garaje.getCreditos() + creditosGanados);
+            garaje.setCreditos(garaje.getCreditos() + recompensaCreditos);
             if (ganoVehiculoExotico) {
                 garaje.agregarVehiculo(new Exotico("Exotico Recompensa", 0, 50, 4));
             }
@@ -199,8 +194,12 @@ public class JugadorFX extends Pane {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
-        alert.setContentText("¡Llegaste al destino!\nCréditos ganados: " + creditosGanados +
-                (ganoVehiculoExotico ? "\n¡Obtuviste un vehículo exótico!" : ""));
+        alert.setContentText(
+                "¡Llegaste al destino!" +
+                        "\nDinero ganado: $" + recompensaDinero +
+                        "\nCréditos ganados: " + recompensaCreditos +
+                        (ganoVehiculoExotico ? "\n¡Obtuviste un vehículo exótico!" : "")
+        );
         alert.showAndWait();
         Platform.exit();
     }
@@ -215,18 +214,19 @@ public class JugadorFX extends Pane {
         Platform.exit();
     }
 
-    private boolean puedeMoverse(int f, int c) {
-        boolean sePuede = true;
+        private boolean puedeMoverse ( int f, int c){
+            boolean sePuede = true;
 
-        if (f < 0 || f >= mapa.getFilas() || c < 0 || c >= mapa.getColumnas()) {
-            sePuede = false;
-        } else {
-            char celda = mapa.getCelda(f, c);
-            if (celda == 'E') {
+            if (f < 0 || f >= mapa.getFilas() || c < 0 || c >= mapa.getColumnas()) {
                 sePuede = false;
+            } else {
+                char celda = mapa.getCelda(f, c);
+                if (celda == 'E') {
+                    sePuede = false;
+                }
             }
-        }
 
-        return sePuede;
+            return sePuede;
+        }
     }
-}
+
