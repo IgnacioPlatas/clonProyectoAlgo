@@ -81,6 +81,7 @@ public class Main extends Application {
 
         Button jugar = new Button("Jugar misión");
         Button agregarVehiculo = new Button("Agregar Vehiculo");
+        Button volverAlMenuPrincipal = new Button("Volver Al Menu Principal");
         agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
         jugar.setOnAction(e -> {
             int index = vehiculos.getSelectionModel().getSelectedIndex();
@@ -92,8 +93,12 @@ public class Main extends Application {
                 dificultasMision(stage);
             }
         });
+        volverAlMenuPrincipal.setOnAction(e -> {
+            Scene menu = crearMenu(stage);
+            stage.setScene(menu);
+        });
 
-        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo);
+        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal);
         stage.setScene(new Scene(root, 600, 400));
     }
 
@@ -121,8 +126,9 @@ public class Main extends Application {
         ButtonType cancelarBoton = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
         dialog.getDialogPane().getButtonTypes().setAll(agregarBoton, cancelarBoton);
 
-        dialog.showAndWait().ifPresent(response ->{
-            if (response == agregarBoton){
+        dialog.showAndWait().ifPresent(response -> {
+            if (response == agregarBoton) {
+                boolean valido = true;
                 try {
                     String nombre = nombreVehiculo.getText();
                     String tipo = tipoVehiculo.getText().toUpperCase();
@@ -145,25 +151,29 @@ public class Main extends Application {
                                 v = new Exotico(nombre, precio, capacidadNafta, 4); // Por defecto 4 ruedas
                                 break;
                             default:
-                                new Alert(Alert.AlertType.ERROR, "Tipo inválido. Debe ser AUTO, MOTO o EXOTICO.", ButtonType.OK).showAndWait();
-                                return;
+                                valido = false;
+                                break;
                         }
+                        if (valido) {
 
-                        garaje.agregarVehiculo(v);
-                        garaje.setCreditos(garaje.getCreditos() - precio);
+                            garaje.agregarVehiculo(v);
+                            garaje.setCreditos(garaje.getCreditos() - precio);
 
-                        FileChooser fileChooser = new FileChooser();
-                        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
-                        File archivo = fileChooser.showSaveDialog(stage);
-                        if (archivo != null) {
-                            guardarPartida(archivo);
-                            new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
+                            FileChooser fileChooser = new FileChooser();
+                            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
+                            File archivo = fileChooser.showSaveDialog(stage);
+                            if (archivo != null) {
+                                guardarPartida(archivo);
+                                new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
+                            }
+                            abrirGaraje(stage);
+                        } else {
+                            new Alert(Alert.AlertType.ERROR, "Tipo incorrecto, tiene que ser AUTO, MOTO O EXOTICO", ButtonType.OK).showAndWait();
                         }
-                        abrirGaraje(stage);
                     } else {
                         new Alert(Alert.AlertType.ERROR, "No tienes suficientes creditos", ButtonType.OK).showAndWait();
                     }
-                } catch (NumberFormatException e){
+                } catch (NumberFormatException e) {
                     new Alert(Alert.AlertType.ERROR, "Ingresaste datos invalidos", ButtonType.OK).showAndWait();
                 }
             }
@@ -175,12 +185,14 @@ public class Main extends Application {
         Button facil = new Button("Mision Facil");
         Button moderada = new Button("Mision moderada");
         Button dificil = new Button("Mision dificil");
+        Button volverAlGaraje = new Button("Volver al Garaje");
 
         facil.setOnAction(e -> iniciarJuego(stage, "FACIL"));
         moderada.setOnAction(e -> iniciarJuego(stage, "MODERADA"));
         dificil.setOnAction(e -> iniciarJuego(stage, "DIFICIL"));
+        volverAlGaraje.setOnAction(e -> abrirGaraje(stage));
 
-        VBox root = new VBox(20, titulo, facil, moderada, dificil);
+        VBox root = new VBox(20, titulo, facil, moderada, dificil, volverAlGaraje);
         root.setAlignment(Pos.CENTER);
         Scene escena = new Scene(root, 600, 400);
         stage.setScene(escena);
@@ -271,6 +283,7 @@ public class Main extends Application {
                 Scene escena = new Scene(root, 1000, 600);
                 stage.setScene(escena);
                 jugador.requestFocus();
+                
             }
 
         } catch (IOException e) {

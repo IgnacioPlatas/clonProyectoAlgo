@@ -201,7 +201,6 @@ public class JugadorFX extends Pane {
                         (ganoVehiculoExotico ? "\n¡Obtuviste un vehículo exótico!" : "")
         );
         alert.showAndWait();
-        volverAGaraje.run();
     }
 
     private void perderJuego(String mensaje) {
