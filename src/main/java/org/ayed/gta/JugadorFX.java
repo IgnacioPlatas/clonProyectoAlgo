@@ -225,13 +225,15 @@ public class JugadorFX extends Pane {
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
         alert.setContentText(
-                "¡Llegaste al destino!" +
+                        "¡Llegaste al destino!" +
                         "\nDinero ganado: $" + recompensaDinero +
                         "\nCréditos ganados: " + recompensaCreditos +
                         (bonusCreditos > 0 ? "\nBonus rosa: +" + bonusCreditos + " créditos" : "")
                         + (ganoVehiculoExotico ? "\n¡Ganaste un vehículo exótico rosa!" : "")
         );
         alert.showAndWait();
+
+        volverAGaraje.run();
     }
 
     private void perderJuego(String mensaje) {
