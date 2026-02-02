@@ -6,7 +6,6 @@ import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
@@ -24,6 +23,7 @@ public class Main extends Application {
     private Garaje garaje;
     private Vehiculo vehiculoSeleccionado;
     private String nombreJugador;
+    private int dia = 1;
 
     @Override
     public void start(Stage stage) {
@@ -141,6 +141,7 @@ public class Main extends Application {
 
         Label titulo = new Label("GARAJE");
         Label creditos = new Label("Créditos: $" + garaje.getCreditos());
+        Label etiquetaDia = new Label("Dia: " + dia);
 
         ListView<String> vehiculos = new ListView<>();
         for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
@@ -170,7 +171,7 @@ public class Main extends Application {
 
         guardarPartida.setOnAction(e -> guardarPartida(stage));
 
-        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
+        root.getChildren().addAll(titulo, creditos, etiquetaDia, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
         stage.setScene(new Scene(root, 600, 400));
     }
 
@@ -336,7 +337,11 @@ public class Main extends Application {
                 Button btnSalir = new Button("Salir");
                 btnSalir.setOnAction(e -> Platform.exit());
 
+                Label etiquetaDia = new Label("Dia: " + dia);
+
+
                 hud.getChildren().addAll(
+                        etiquetaDia,
                         jugador.getLabelNafta(),
                         jugador.getLabelTiempo(),
                         btnSalir
@@ -349,10 +354,30 @@ public class Main extends Application {
                 stage.setScene(escena);
                 jugador.requestFocus();
 
+                dia++;
+                sumarDia(etiquetaDia);
+                descontarMantenimiento(stage);
+
+
             }
 
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void sumarDia(Label etiquetaDia){
+        etiquetaDia.setText("Dia : " + dia);
+    }
+
+    private void descontarMantenimiento(Stage stage){
+        int costoMantenimiento = garaje.obtenerCostoMantenimiento();
+        if (garaje.getCreditos() < costoMantenimiento){
+            new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin dinero", ButtonType.OK).showAndWait();
+            Scene menu = crearMenu(stage);
+            stage.setScene(menu);
+        } else {
+            garaje.setCreditos(garaje.getCreditos() - costoMantenimiento);
         }
     }
 
@@ -363,6 +388,8 @@ public class Main extends Application {
             File archivo = new File(nombreJugador + "_partida.txt");
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(archivo))) {
                 writer.write("Creditos =" + garaje.getCreditos());
+                writer.newLine();
+                writer.write("Dia = " + dia);
                 writer.newLine();
 
                 for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
@@ -381,7 +408,6 @@ public class Main extends Application {
 
     // CARGAR PARTIDA
     private void cargarPartida(Stage stage) {
-
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Cargar Partida");
         dialog.setHeaderText("Ingresa tu nombre: ");
@@ -402,6 +428,10 @@ public class Main extends Application {
                             switch (tipoLinea) {
                                 case "Creditos":
                                     garaje.setCreditos(Integer.parseInt(partes[1].trim()));
+                                    break;
+
+                                case "Dia":
+                                    dia = Integer.parseInt(partes[1].trim());
                                     break;
 
                                 case "Vehiculo":
