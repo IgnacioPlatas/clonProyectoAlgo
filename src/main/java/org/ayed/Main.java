@@ -23,6 +23,7 @@ public class Main extends Application {
 
     private Garaje garaje;
     private Vehiculo vehiculoSeleccionado;
+    private String nombreJugador;
 
     @Override
     public void start(Stage stage) {
@@ -41,17 +42,7 @@ public class Main extends Application {
 
         botonNueva.setOnAction(e -> iniciarPartidaNueva(stage));
 
-        botonCargar.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.getExtensionFilters().add(
-                    new FileChooser.ExtensionFilter("Archivos de partida", "*.txt")
-            );
-
-            File archivo = fileChooser.showOpenDialog(stage);
-            if (archivo != null) {
-                cargarPartida(stage, archivo);
-            }
-        });
+        botonCargar.setOnAction(e -> cargarPartida(stage));
 
         botonSalir.setOnAction(e -> Platform.exit());
 
@@ -129,13 +120,18 @@ public class Main extends Application {
 
     // PARTIDA NUEVA
     private void iniciarPartidaNueva(Stage stage) {
-        garaje = new Garaje();
-        garaje.setCreditos(500);
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Nuevo Jugador");
+        dialog.setHeaderText("Ingresa tu nombre: ");
+        dialog.showAndWait().ifPresent(nombre -> {
+            nombreJugador = nombre;
+            garaje = new Garaje();
+            garaje.setCreditos(500);
+            garaje.agregarVehiculo(new Exotico("Lambo", 1000, 50, 4));
+            garaje.agregarVehiculo(new Moto("Yamaha", 500, 30, 2));
 
-        garaje.agregarVehiculo(new Exotico("Lambo", 1000, 50, 4));
-        garaje.agregarVehiculo(new Moto("Yamaha", 500, 30, 2));
-
-        abrirGaraje(stage);
+            abrirGaraje(stage);
+        });
     }
 
 
@@ -154,6 +150,8 @@ public class Main extends Application {
         Button jugar = new Button("Jugar misión");
         Button agregarVehiculo = new Button("Agregar Vehiculo");
         Button volverAlMenuPrincipal = new Button("Volver Al Menu Principal");
+        Button guardarPartida = new Button("Guardar Partida");
+
         agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
         jugar.setOnAction(e -> {
             int index = vehiculos.getSelectionModel().getSelectedIndex();
@@ -170,7 +168,9 @@ public class Main extends Application {
             stage.setScene(menu);
         });
 
-        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal);
+        guardarPartida.setOnAction(e -> guardarPartida(stage));
+
+        root.getChildren().addAll(titulo, creditos, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
         stage.setScene(new Scene(root, 600, 400));
     }
 
@@ -230,14 +230,7 @@ public class Main extends Application {
 
                             garaje.agregarVehiculo(v);
                             garaje.setCreditos(garaje.getCreditos() - precio);
-
-                            FileChooser fileChooser = new FileChooser();
-                            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivos de partida", "*.txt"));
-                            File archivo = fileChooser.showSaveDialog(stage);
-                            if (archivo != null) {
-                                guardarPartida(archivo);
-                                new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
-                            }
+                            new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
                             abrirGaraje(stage);
                         } else {
                             new Alert(Alert.AlertType.ERROR, "Tipo incorrecto, tiene que ser AUTO, MOTO O EXOTICO", ButtonType.OK).showAndWait();
@@ -363,77 +356,114 @@ public class Main extends Application {
         }
     }
 
-    private void guardarPartida(File archivo){
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(archivo))) {
-            writer.write("Creditos =" + garaje.getCreditos());
-            writer.newLine();
-
-            for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
-                Vehiculo v = garaje.getVehiculos().dato(i);
-                String tipo = v.getClass().getSimpleName().toUpperCase();
-                writer.write("Vehiculo =" + tipo + "," + v.getNombre() + "," + v.getPrecio() + "," + v.getCapacidadNafta() + "," + v.getNafta() + "," + v.getKilometraje());
+    private void guardarPartida(Stage stage){
+        if (nombreJugador == null || nombreJugador.isEmpty()){
+            new Alert(Alert.AlertType.ERROR, "Debes ingresar un nombre", ButtonType.OK).showAndWait();
+        } else {
+            File archivo = new File(nombreJugador + "_partida.txt");
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(archivo))) {
+                writer.write("Creditos =" + garaje.getCreditos());
                 writer.newLine();
+
+                for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
+                    Vehiculo v = garaje.getVehiculos().dato(i);
+                    String tipo = v.getClass().getSimpleName().toUpperCase();
+                    writer.write("Vehiculo =" + tipo + "," + v.getNombre() + "," + v.getPrecio() + "," + v.getCapacidadNafta() + "," + v.getNafta() + "," + v.getKilometraje());
+                    writer.newLine();
+                }
+                new Alert(Alert.AlertType.INFORMATION, "Partida guardada", ButtonType.OK).showAndWait();
+            } catch (IOException e){
+                e.printStackTrace();
+                new Alert(Alert.AlertType.ERROR, "Error al guardar partida", ButtonType.OK).showAndWait();
             }
-        } catch (IOException e){
-            e.printStackTrace();
         }
     }
 
     // CARGAR PARTIDA
-    private void cargarPartida(Stage stage, File archivo) {
-        garaje = new Garaje();
+    private void cargarPartida(Stage stage) {
 
-        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
-            String linea;
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Cargar Partida");
+        dialog.setHeaderText("Ingresa tu nombre: ");
+        dialog.showAndWait().ifPresent(nombre -> {
+            nombreJugador = nombre;
+            File archivo = new File(nombreJugador + "_partida.txt");
+            if (archivo.exists()){
+                try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
+                    garaje = new Garaje();
+                    String linea;
 
-            while ((linea = br.readLine()) != null) {
-                String[] partes = linea.split("=");
+                    while ((linea = br.readLine()) != null) {
+                        String[] partes = linea.split("=");
 
-                switch (partes[0].trim()) {
-                    case "Creditos":
-                        garaje.setCreditos(Integer.parseInt(partes[1].trim()));
-                        break;
+                        if (partes.length == 2){
+                            String tipoLinea = partes[0].trim();
 
-                    case "Vehiculo":
-                        String[] datos = partes[1].split(",");
+                            switch (tipoLinea) {
+                                case "Creditos":
+                                    garaje.setCreditos(Integer.parseInt(partes[1].trim()));
+                                    break;
 
-                        TipoVehiculo tipo = TipoVehiculo.valueOf(datos[0].toUpperCase());
-                        String nombre = datos[1];
-                        int precio = Integer.parseInt(datos[2]);
-                        int capacidad = Integer.parseInt(datos[3]);
-                        int nafta = Integer.parseInt(datos[4]);
-                        int km = Integer.parseInt(datos[5]);
+                                case "Vehiculo":
+                                    String[] datos = partes[1].split(",");
+                                    if (datos.length == 6){
+                                        try {
+                                            TipoVehiculo tipo = TipoVehiculo.valueOf(datos[0].toUpperCase());
+                                            String nombreV = datos[1];
+                                            int precio = Integer.parseInt(datos[2]);
+                                            int capacidad = Integer.parseInt(datos[3]);
+                                            int nafta = Integer.parseInt(datos[4]);
+                                            int km = Integer.parseInt(datos[5]);
 
-                        Vehiculo v;
+                                            Vehiculo v;
 
-                        switch (tipo){
-                            case EXOTICO:
-                                v = new Exotico(nombre, precio, capacidad, 4);
-                                break;
-                            case MOTO:
-                                v = new Moto(nombre, precio, capacidad, 2);
-                                break;
-                            case AUTO:
-                                v = new Auto(nombre, precio, capacidad);
-                                break;
-                            default:
-                                throw new IllegalArgumentException("Tipo incorrecto de vehiculo: " + tipo);
+                                            switch (tipo){
+                                                case EXOTICO:
+                                                    v = new Exotico(nombreV, precio, capacidad, 4);
+                                                    break;
+                                                case MOTO:
+                                                    v = new Moto(nombreV, precio, capacidad, 2);
+                                                    break;
+                                                case AUTO:
+                                                    v = new Auto(nombreV, precio, capacidad);
+                                                    break;
+                                                default:
+                                                    throw new IllegalArgumentException("Tipo incorrecto de vehiculo: " + tipo);
 
+                                            }
+
+                                            if (v != null) {
+                                                v.cargarNafta(nafta);
+                                                v.setKilometraje(km);
+                                                garaje.agregarVehiculo(v);
+                                            }
+
+                                        } catch (NumberFormatException e) {
+                                            new Alert(Alert.AlertType.ERROR, "Datos de vehículo inválidos", ButtonType.OK).showAndWait();
+                                        }
+                                    } else {
+                                        new Alert(Alert.AlertType.ERROR, "Formato incorrecto de datos del vehículo", ButtonType.OK).showAndWait();
+                                    }
+                                    break;
+
+                                default:
+                                    break;
+                            }
+                        } else {
+                            new Alert(Alert.AlertType.ERROR, "Formato incorrecto en la línea del archivo de partida", ButtonType.OK).showAndWait();
                         }
+                    }
 
-                        v.cargarNafta(nafta);
-                        v.setKilometraje(km);
+                    abrirGaraje(stage);
 
-                        garaje.agregarVehiculo(v);
-                        break;
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    new Alert(Alert.AlertType.ERROR, "Error al cargar la partida", ButtonType.OK).showAndWait();
                 }
+            } else {
+                new Alert(Alert.AlertType.ERROR, "No se encontró la partida del jugador: " + nombreJugador, ButtonType.OK).showAndWait();
             }
-
-            abrirGaraje(stage);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        });
     }
 
     public static void main(String[] args) {
