@@ -12,11 +12,18 @@ public class MapaFX extends Pane {
     private Mapa mapa;
     private int TAM = 40;
 
+    /**
+     * Constructor del MapaFX.
+     * @param mapa El objeto que contiene los datos del mapa.
+     */
     public MapaFX(Mapa mapa) {
         this.mapa = mapa;
         dibujar();
     }
 
+    /**
+     * Metodo que dibuja el mapa en la pantalla. Cada celda tiene un color dependiendo su tipo.
+     */
     private void dibujar() {
         for (int f = 0; f < mapa.getFilas(); f++) {
             for (int c = 0; c < mapa.getColumnas(); c++) {
@@ -39,6 +46,11 @@ public class MapaFX extends Pane {
             }
         }
     }
+
+    /**
+     * Metodo que muestra una ruta sobre el mapa.
+     * @param ruta Lista de coordenadas que representa la ruta a mostrar sobre el mapa.
+     */
     public void mostrarRuta(Lista<Coordenada> ruta) {
         getChildren().clear(); // borrar todo
         dibujar();             // volver a dibujar el mapa base
@@ -61,6 +73,10 @@ public class MapaFX extends Pane {
         }
     }
 
+    /**
+     * Obtiene el tamaño de las celdas del mapa en pixeles
+     * @return El tamaño de las celdas en pixeles
+     */
     public int getTamCelda() {
         return TAM;
     }

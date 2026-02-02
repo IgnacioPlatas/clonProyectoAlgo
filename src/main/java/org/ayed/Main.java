@@ -26,6 +26,11 @@ public class Main extends Application {
     private int dia = 1;
     private int dineroMision = 0;
 
+
+    /**
+     * Metodo principal que se ejecuta al correr el programa. Muestra la ventana principal del juego.
+     * @param stage Ventana principal
+     */
     @Override
     public void start(Stage stage) {
         Scene menu = crearMenu(stage);
@@ -33,6 +38,12 @@ public class Main extends Application {
         stage.setScene(menu);
         stage.show();
     }
+
+    /**
+     * Metodo que hace que el jugador elija entre si inicar una nueva partida, cargar una partida o salir del juego.
+     * @param stage Venatana del Menu
+     * @return La escena que contiene todo el menu principal
+     */
 
     private Scene crearMenu(Stage stage) {
         Label titulo = new Label("GTA MISIONES");
@@ -118,8 +129,10 @@ public class Main extends Application {
     }
 
 
-
-    // PARTIDA NUEVA
+    /**
+     * Metodo que solicita el nombre del jugador y muestra los vehiculos que tiene en la partida.
+     * @param stage Ventana del garaje despues de iniciar una partida
+     */
     private void iniciarPartidaNueva(Stage stage) {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Nuevo Jugador");
@@ -135,7 +148,11 @@ public class Main extends Application {
         });
     }
 
-
+    /**
+     * Metodo que muestra informacion del garaje, de los creditos, el dinero ganado en misiones y del dia en que esta.
+     * Ademas puede agregar vehiculos, jugar las misiones con el vehiculo seleccionado, guardar la partida y poder volver al menu principal.
+     * @param stage Ventana del garaje
+     */
     private void abrirGaraje(Stage stage) {
         VBox root = new VBox(10);
         root.setAlignment(Pos.CENTER);
@@ -177,6 +194,10 @@ public class Main extends Application {
         stage.setScene(new Scene(root, 600, 400));
     }
 
+    /**
+     * Metodo que le pide al jugador el nombre, el tipo, el precio, la capacidad de nafta del vehiculo.
+     * @param stage Ventana para agregar un vehiculo
+     */
     private void ventanaAgregarVehiculo(Stage stage){
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Agregar Vehiculo");
@@ -249,6 +270,10 @@ public class Main extends Application {
         });
     }
 
+    /**
+     * Metodo que le pide al jugador que elija entre dificultad facil, moderada o dificl. Tambien puede volver al Garaje.
+     * @param stage Ventana donde se muestra la dificultad de la mision para elegir
+     */
     private void dificultasMision(Stage stage){
         Label titulo = new Label("Dificultad de la Mision");
         Button facil = new Button("Mision Facil");
@@ -267,7 +292,11 @@ public class Main extends Application {
         stage.setScene(escena);
     }
 
-    // JUEGO
+    /**
+     * Metodo que inicia la partida segun la dificultad que se eligio.
+     * @param stage Ventana donde se muestra el juego
+     * @param dificultad La dificultad de la mision que va a jugar.
+     */
     private void iniciarJuego(Stage stage, String dificultad) {
         try {
             Mapa mapa;
@@ -373,10 +402,18 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Metodo que aumenta el vlor de la variable dia.
+     * @param etiquetaDia Etiqueta que muestra el dia actual del juego.
+     */
     private void sumarDia(Label etiquetaDia){
         etiquetaDia.setText("Dia : " + dia);
     }
 
+    /**
+     * Metodo que descuenta el costo de mantenimiento del garaje con los creditos.
+     * @param stage Ventana que se utiliza por si te quedaste sin creditos.
+     */
     private void descontarMantenimiento(Stage stage){
         int costoMantenimiento = garaje.obtenerCostoMantenimiento();
         if (garaje.getCreditos() < costoMantenimiento){
@@ -388,6 +425,10 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Metodo que guarda la partida en un archivo de texto, que incluye el nombre del jugador, los creditos, el dia y los vehiculos que tiene.
+     * @param stage Ventana para guardar partida
+     */
     private void guardarPartida(Stage stage){
         if (nombreJugador == null || nombreJugador.isEmpty()){
             new Alert(Alert.AlertType.ERROR, "Debes ingresar un nombre", ButtonType.OK).showAndWait();
@@ -413,7 +454,10 @@ public class Main extends Application {
         }
     }
 
-    // CARGAR PARTIDA
+    /**
+     * Metodo que solicita el nombre del jugador y permite cargar su partida guardada desde un archivo de texto.
+     * @param stage Ventana que manda al garaje una vez cargada la aprtida
+     */
     private void cargarPartida(Stage stage) {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Cargar Partida");
