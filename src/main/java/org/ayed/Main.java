@@ -24,6 +24,7 @@ public class Main extends Application {
     private Vehiculo vehiculoSeleccionado;
     private String nombreJugador;
     private int dia = 1;
+    private int dineroMision = 0;
 
     @Override
     public void start(Stage stage) {
@@ -141,6 +142,7 @@ public class Main extends Application {
 
         Label titulo = new Label("GARAJE");
         Label creditos = new Label("Créditos: $" + garaje.getCreditos());
+        Label dineroMisiones = new Label("Dinero: " + dineroMision);
         Label etiquetaDia = new Label("Dia: " + dia);
 
         ListView<String> vehiculos = new ListView<>();
@@ -171,7 +173,7 @@ public class Main extends Application {
 
         guardarPartida.setOnAction(e -> guardarPartida(stage));
 
-        root.getChildren().addAll(titulo, creditos, etiquetaDia, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
+        root.getChildren().addAll(titulo, creditos, dineroMisiones, etiquetaDia, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
         stage.setScene(new Scene(root, 600, 400));
     }
 
@@ -209,7 +211,8 @@ public class Main extends Application {
                     int capacidadNafta = Integer.parseInt(capacidadNaftaVehiculo.getText());
 
 
-                    if (garaje.getCreditos() >= precio) {
+                    if (dineroMision >= precio) {
+                        dineroMision -= precio;
                         Vehiculo v = null;
 
                         // Crear el vehículo según el tipo
@@ -312,6 +315,10 @@ public class Main extends Application {
             if (permitido) {
                 vehiculo.cargarNaftaCompleta();
 
+                dineroMision += recompensaDinero;
+                Label dineroMisiones = new Label("Dinero: " + dineroMision);
+                dineroMisiones.setText("Dinero: " + dineroMision);
+
                 RelojJuego reloj = new RelojJuego(tiempoLimite);
 
                 MapaFX mapaFX = new MapaFX(mapa);
@@ -373,7 +380,7 @@ public class Main extends Application {
     private void descontarMantenimiento(Stage stage){
         int costoMantenimiento = garaje.obtenerCostoMantenimiento();
         if (garaje.getCreditos() < costoMantenimiento){
-            new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin dinero", ButtonType.OK).showAndWait();
+            new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin creditos", ButtonType.OK).showAndWait();
             Scene menu = crearMenu(stage);
             stage.setScene(menu);
         } else {
