@@ -60,7 +60,6 @@ public class Garaje {
         }
     }
 
-
     /**
      * Agrega créditos al garaje.
      *

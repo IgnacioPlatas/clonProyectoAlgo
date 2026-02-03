@@ -134,6 +134,9 @@ public class Main extends Application {
      * @param stage Ventana del garaje despues de iniciar una partida
      */
     private void iniciarPartidaNueva(Stage stage) {
+        dia = 1;
+        dineroMision = 0;
+
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Nuevo Jugador");
         dialog.setHeaderText("Ingresa tu nombre: ");
@@ -180,7 +183,7 @@ public class Main extends Application {
                 new Alert(Alert.AlertType.ERROR, "Seleccioná un vehículo", ButtonType.OK).showAndWait();
             } else {
                 vehiculoSeleccionado = garaje.getVehiculos().dato(index);
-                dificultasMision(stage);
+                dificultadMision(stage, dineroMisiones);
             }
         });
         volverAlMenuPrincipal.setOnAction(e -> {
@@ -274,16 +277,16 @@ public class Main extends Application {
      * Metodo que le pide al jugador que elija entre dificultad facil, moderada o dificl. Tambien puede volver al Garaje.
      * @param stage Ventana donde se muestra la dificultad de la mision para elegir
      */
-    private void dificultasMision(Stage stage){
+    private void dificultadMision(Stage stage, Label dineroMisiones){
         Label titulo = new Label("Dificultad de la Mision");
         Button facil = new Button("Mision Facil");
         Button moderada = new Button("Mision moderada");
         Button dificil = new Button("Mision dificil");
         Button volverAlGaraje = new Button("Volver al Garaje");
 
-        facil.setOnAction(e -> iniciarJuego(stage, "FACIL"));
-        moderada.setOnAction(e -> iniciarJuego(stage, "MODERADA"));
-        dificil.setOnAction(e -> iniciarJuego(stage, "DIFICIL"));
+        facil.setOnAction(e -> iniciarJuego(stage, "FACIL", dineroMisiones));
+        moderada.setOnAction(e -> iniciarJuego(stage, "MODERADA", dineroMisiones));
+        dificil.setOnAction(e -> iniciarJuego(stage, "DIFICIL", dineroMisiones));
         volverAlGaraje.setOnAction(e -> abrirGaraje(stage));
 
         VBox root = new VBox(20, titulo, facil, moderada, dificil, volverAlGaraje);
@@ -297,7 +300,7 @@ public class Main extends Application {
      * @param stage Ventana donde se muestra el juego
      * @param dificultad La dificultad de la mision que va a jugar.
      */
-    private void iniciarJuego(Stage stage, String dificultad) {
+    private void iniciarJuego(Stage stage, String dificultad, Label dineroMisiones) {
         try {
             Mapa mapa;
             int tiempoLimite;
@@ -343,10 +346,6 @@ public class Main extends Application {
 
             if (permitido) {
                 vehiculo.cargarNaftaCompleta();
-
-                dineroMision += recompensaDinero;
-                Label dineroMisiones = new Label("Dinero: " + dineroMision);
-                dineroMisiones.setText("Dinero: " + dineroMision);
 
                 RelojJuego reloj = new RelojJuego(tiempoLimite);
 
@@ -394,6 +393,8 @@ public class Main extends Application {
                 sumarDia(etiquetaDia);
                 descontarMantenimiento(stage);
 
+                dineroMision += recompensaDinero;
+                dineroMisiones.setText("Dinero: " + dineroMision);
 
             }
 
@@ -439,6 +440,8 @@ public class Main extends Application {
                 writer.newLine();
                 writer.write("Dia = " + dia);
                 writer.newLine();
+                writer.write("DineroMision =" + dineroMision);
+                writer.newLine();
 
                 for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
                     Vehiculo v = garaje.getVehiculos().dato(i);
@@ -483,6 +486,10 @@ public class Main extends Application {
 
                                 case "Dia":
                                     dia = Integer.parseInt(partes[1].trim());
+                                    break;
+
+                                case "DineroMision":
+                                    dineroMision = Integer.parseInt(partes[1].trim());
                                     break;
 
                                 case "Vehiculo":
@@ -551,4 +558,3 @@ public class Main extends Application {
         launch();
     }
 }
-
