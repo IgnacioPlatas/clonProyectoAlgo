@@ -358,7 +358,7 @@ public class Main extends Application {
                         garaje,
                         recompensaDinero,
                         recompensaCreditos,
-                        () -> abrirGaraje(stage)
+                        () -> finalizarMision(stage, dineroMisiones, recompensaDinero)
                 );
 
 
@@ -389,17 +389,47 @@ public class Main extends Application {
                 stage.setScene(escena);
                 jugador.requestFocus();
 
-                dia++;
-                sumarDia(etiquetaDia);
-                descontarMantenimiento(stage);
-
-                dineroMision += recompensaDinero;
-                dineroMisiones.setText("Dinero: " + dineroMision);
-
             }
 
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void finalizarMision(Stage stage, Label dineroMisiones, int recompensaDinero){
+        dia++;
+        dineroMision += recompensaDinero;
+        dineroMisiones.setText("Dinero: " + dineroMision);
+
+        int costoMantenimiento = garaje.obtenerCostoMantenimiento();
+        int creditosDespuesMantenimiento = garaje.getCreditos() - costoMantenimiento;
+
+        if (creditosDespuesMantenimiento <= 0){
+            Alert alerta = new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin creditos", ButtonType.OK);
+            alerta.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.OK){
+                    borrarArchivoPartida();
+                    Scene menu = crearMenu(stage);
+                    stage.setScene(menu);
+                }
+            });
+        } else {
+            garaje.setCreditos(creditosDespuesMantenimiento);
+            abrirGaraje(stage);
+        }
+    }
+
+    private void borrarArchivoPartida(){
+        if (nombreJugador != null && !nombreJugador.isEmpty()){
+            File archivo = new File(nombreJugador + "_partida.txt");
+            if (archivo.exists()){
+                boolean borrado = archivo.delete();
+                if (borrado) {
+                    System.out.println("El archivo de la partida se borro exitosamente.");
+                } else {
+                    System.out.println("No se pudo borrar el archivo de la partida.");
+                }
+            }
         }
     }
 
@@ -409,21 +439,6 @@ public class Main extends Application {
      */
     private void sumarDia(Label etiquetaDia){
         etiquetaDia.setText("Dia : " + dia);
-    }
-
-    /**
-     * Metodo que descuenta el costo de mantenimiento del garaje con los creditos.
-     * @param stage Ventana que se utiliza por si te quedaste sin creditos.
-     */
-    private void descontarMantenimiento(Stage stage){
-        int costoMantenimiento = garaje.obtenerCostoMantenimiento();
-        if (garaje.getCreditos() < costoMantenimiento){
-            new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin creditos", ButtonType.OK).showAndWait();
-            Scene menu = crearMenu(stage);
-            stage.setScene(menu);
-        } else {
-            garaje.setCreditos(garaje.getCreditos() - costoMantenimiento);
-        }
     }
 
     /**
