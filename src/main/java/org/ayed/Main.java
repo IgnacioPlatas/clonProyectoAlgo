@@ -3,6 +3,7 @@ package org.ayed;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
@@ -143,7 +144,7 @@ public class Main extends Application {
         dialog.showAndWait().ifPresent(nombre -> {
             nombreJugador = nombre;
             garaje = new Garaje();
-            garaje.setCreditos(500);
+            garaje.setCreditos(10000);
             garaje.agregarVehiculo(new Exotico("Lambo", 1000, 50, 4));
             garaje.agregarVehiculo(new Moto("Yamaha", 500, 30, 2));
 
@@ -157,28 +158,79 @@ public class Main extends Application {
      * @param stage Ventana del garaje
      */
     private void abrirGaraje(Stage stage) {
-        VBox root = new VBox(10);
+        VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(20));
+        root.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #12001f, #050008);"
+        );
 
         Label titulo = new Label("GARAJE");
+        titulo.setStyle(
+                "-fx-font-size: 28px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #ff0055;" +
+                        "-fx-effect: dropshadow(gaussian, #ff0055, 15, 0.3, 0, 0);"
+        );
+
         Label creditos = new Label("Créditos: $" + garaje.getCreditos());
-        Label dineroMisiones = new Label("Dinero: " + dineroMision);
-        Label etiquetaDia = new Label("Dia: " + dia);
+        creditos.setStyle(
+                "-fx-text-fill: #00e5ff;" +
+                        "-fx-font-size: 16px;"
+        );
+
+        Label dineroMisiones = new Label("Dinero: $" + garaje.getDinero());
+        dineroMisiones.setStyle("-fx-text-fill: #00e5ff;");
+
+        Label etiquetaDia = new Label("Día: " + dia);
+        etiquetaDia.setStyle("-fx-text-fill: #00e5ff;");
+
+        HBox barraInfo = new HBox(40, creditos, dineroMisiones, etiquetaDia);
+        barraInfo.setAlignment(Pos.CENTER);
+        barraInfo.setStyle(
+                "-fx-background-color: #0a0014;" +
+                        "-fx-padding: 10;" +
+                        "-fx-border-color: #ff0055;" +
+                        "-fx-border-width: 0 0 2 0;"
+        );
 
         ListView<String> vehiculos = new ListView<>();
-        for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
+        vehiculos.setPrefHeight(160);
+        vehiculos.setStyle(
+                "-fx-background-color: #081018;" +
+                        "-fx-control-inner-background: #081018;" +
+                        "-fx-text-fill: #00e5ff;"
+        );
+
+        for (int i = 0; i < garaje.getVehiculos().tamanio(); i++) {
             vehiculos.getItems().add(garaje.getVehiculos().dato(i).toString());
         }
 
-        Button jugar = new Button("Jugar misión");
-        Button agregarVehiculo = new Button("Agregar Vehiculo");
-        Button volverAlMenuPrincipal = new Button("Volver Al Menu Principal");
-        Button guardarPartida = new Button("Guardar Partida");
+        Button jugar = new Button("▶ JUGAR MISIÓN");
+        Button agregarVehiculo = new Button("➕ AGREGAR VEHÍCULO");
+        Button guardarPartida = new Button("💾 GUARDAR PARTIDA");
+        Button volverAlMenuPrincipal = new Button("⏮ VOLVER");
+
+        Button[] botones = { jugar, agregarVehiculo, guardarPartida, volverAlMenuPrincipal };
+
+        for (Button b : botones) {
+            b.setPrefWidth(230);
+            b.setStyle(
+                    "-fx-background-color: #ff0055;" +
+                            "-fx-text-fill: black;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-background-radius: 20;" +
+                            "-fx-effect: dropshadow(gaussian, #ff0055, 10, 0.7, 0, 0);"
+            );
+        }
+
+        VBox panelBotones = new VBox(12, jugar, agregarVehiculo, guardarPartida, volverAlMenuPrincipal);
+        panelBotones.setAlignment(Pos.CENTER);
 
         agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
+
         jugar.setOnAction(e -> {
             int index = vehiculos.getSelectionModel().getSelectedIndex();
-
             if (index == -1) {
                 new Alert(Alert.AlertType.ERROR, "Seleccioná un vehículo", ButtonType.OK).showAndWait();
             } else {
@@ -186,6 +238,7 @@ public class Main extends Application {
                 dificultadMision(stage, dineroMisiones);
             }
         });
+
         volverAlMenuPrincipal.setOnAction(e -> {
             Scene menu = crearMenu(stage);
             stage.setScene(menu);
@@ -193,38 +246,103 @@ public class Main extends Application {
 
         guardarPartida.setOnAction(e -> guardarPartida(stage));
 
-        root.getChildren().addAll(titulo, creditos, dineroMisiones, etiquetaDia, vehiculos, jugar, agregarVehiculo, volverAlMenuPrincipal, guardarPartida);
-        stage.setScene(new Scene(root, 600, 400));
+        root.getChildren().addAll(titulo, barraInfo, vehiculos, panelBotones);
+        stage.setScene(new Scene(root, 750, 520));
     }
 
     /**
      * Metodo que le pide al jugador el nombre, el tipo, el precio, la capacidad de nafta del vehiculo.
      * @param stage Ventana para agregar un vehiculo
      */
-    private void ventanaAgregarVehiculo(Stage stage){
+    private void ventanaAgregarVehiculo(Stage stage) {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Agregar Vehiculo");
-        dialog.setHeaderText("Ingrese los datos del vehiculo: ");
+        dialog.setTitle("Agregar Vehículo");
+        dialog.setHeaderText("INGRESE LOS DATOS DEL VEHÍCULO");
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.setStyle(
+                "-fx-background-color: linear-gradient(to bottom, #12001f, #050008);"
+        );
+
+        Label header = new Label("INGRESE LOS DATOS DEL VEHÍCULO");
+        header.setStyle(
+                "-fx-text-fill: #ff0055;" +
+                        "-fx-font-size: 18px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-effect: dropshadow(gaussian, #ff0055, 10, 0.2, 0, 0);"
+        );
+        dialog.setHeaderText(null);
+        pane.setHeader(header);
 
         TextField nombreVehiculo = new TextField();
-        nombreVehiculo.setPromptText("Nombre del vehiculo");
+        nombreVehiculo.setPromptText("Nombre del vehículo");
 
         TextField tipoVehiculo = new TextField();
-        tipoVehiculo.setPromptText("Tipo del vehiculo (AUTO, MOTO, EXOTICO)");
+        tipoVehiculo.setPromptText("Tipo (AUTO, MOTO)");
 
         TextField precioVehiculo = new TextField();
         precioVehiculo.setPromptText("Precio");
 
         TextField capacidadNaftaVehiculo = new TextField();
-        capacidadNaftaVehiculo.setPromptText("Capacidad de nafta ");
+        capacidadNaftaVehiculo.setPromptText("Capacidad de nafta");
 
-        VBox vBox = new VBox(10, new Label("Nombre: "), nombreVehiculo, new Label("Tipo:"), tipoVehiculo, new Label("Precio:"), precioVehiculo, new Label("Capacidad de Nafta:"), capacidadNaftaVehiculo);
-        dialog.getDialogPane().setContent(vBox);
+        TextField[] campos = {
+                nombreVehiculo, tipoVehiculo, precioVehiculo, capacidadNaftaVehiculo
+        };
 
-        ButtonType agregarBoton = new ButtonType("Agregar", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelarBoton = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialog.getDialogPane().getButtonTypes().setAll(agregarBoton, cancelarBoton);
+        for (TextField tf : campos) {
+            tf.setStyle(
+                    "-fx-background-color: #081018;" +
+                            "-fx-text-fill: #00e5ff;" +
+                            "-fx-prompt-text-fill: #5fdfff;" +
+                            "-fx-background-radius: 10;" +
+                            "-fx-border-color: #ff0055;" +
+                            "-fx-border-radius: 10;"
+            );
+        }
 
+        Label lNombre = new Label("Nombre:");
+        Label lTipo = new Label("Tipo:");
+        Label lPrecio = new Label("Precio:");
+        Label lCapacidad = new Label("Capacidad de nafta:");
+
+        Label[] labels = {lNombre, lTipo, lPrecio, lCapacidad};
+
+        for (Label l : labels) {
+            l.setStyle("-fx-text-fill: #00e5ff;");
+        }
+
+        VBox vBox = new VBox(10,
+                lNombre, nombreVehiculo,
+                lTipo, tipoVehiculo,
+                lPrecio, precioVehiculo,
+                lCapacidad, capacidadNaftaVehiculo
+        );
+        vBox.setPadding(new Insets(15));
+
+        pane.setContent(vBox);
+
+        ButtonType agregarBoton = new ButtonType("AGREGAR", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelarBoton = new ButtonType("CANCELAR", ButtonBar.ButtonData.CANCEL_CLOSE);
+        pane.getButtonTypes().setAll(agregarBoton, cancelarBoton);
+
+        Button btnAgregar = (Button) pane.lookupButton(agregarBoton);
+        Button btnCancelar = (Button) pane.lookupButton(cancelarBoton);
+
+        btnAgregar.setStyle(
+                "-fx-background-color: #ff0055;" +
+                        "-fx-text-fill: black;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-effect: dropshadow(gaussian, #ff0055, 10, 0.7, 0, 0);"
+        );
+
+        btnCancelar.setStyle(
+                "-fx-background-color: #081018;" +
+                        "-fx-text-fill: #00e5ff;" +
+                        "-fx-background-radius: 15;" +
+                        "-fx-border-color: #00e5ff;"
+        );
         dialog.showAndWait().ifPresent(response -> {
             if (response == agregarBoton) {
                 boolean valido = true;
@@ -234,64 +352,108 @@ public class Main extends Application {
                     int precio = Integer.parseInt(precioVehiculo.getText());
                     int capacidadNafta = Integer.parseInt(capacidadNaftaVehiculo.getText());
 
-
                     if (dineroMision >= precio) {
                         dineroMision -= precio;
                         Vehiculo v = null;
 
-                        // Crear el vehículo según el tipo
                         switch (tipo) {
                             case "AUTO":
                                 v = new Auto(nombre, precio, capacidadNafta);
                                 break;
                             case "MOTO":
-                                v = new Moto(nombre, precio, capacidadNafta, 2); // Por defecto 2 ruedas
+                                v = new Moto(nombre, precio, capacidadNafta, 2);
                                 break;
                             case "EXOTICO":
-                                v = new Exotico(nombre, precio, capacidadNafta, 4); // Por defecto 4 ruedas
+                                new Alert(Alert.AlertType.ERROR,
+                                        "No se pueden comprar vehículos EXÓTICOS.\nSolo se consiguen como recompensa especial.",
+                                        ButtonType.OK).showAndWait();
+                                valido = false;
                                 break;
                             default:
                                 valido = false;
-                                break;
                         }
-                        if (valido) {
 
+                        if (valido) {
                             garaje.agregarVehiculo(v);
                             garaje.setCreditos(garaje.getCreditos() - precio);
                             new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
                             abrirGaraje(stage);
                         } else {
-                            new Alert(Alert.AlertType.ERROR, "Tipo incorrecto, tiene que ser AUTO, MOTO O EXOTICO", ButtonType.OK).showAndWait();
+                            new Alert(Alert.AlertType.ERROR, "Tipo incorrecto", ButtonType.OK).showAndWait();
                         }
                     } else {
-                        new Alert(Alert.AlertType.ERROR, "No tienes suficientes creditos", ButtonType.OK).showAndWait();
+                        new Alert(Alert.AlertType.ERROR, "No tienes suficiente dinero", ButtonType.OK).showAndWait();
                     }
+
                 } catch (NumberFormatException e) {
-                    new Alert(Alert.AlertType.ERROR, "Ingresaste datos invalidos", ButtonType.OK).showAndWait();
+                    new Alert(Alert.AlertType.ERROR, "Ingresaste datos inválidos", ButtonType.OK).showAndWait();
                 }
             }
         });
     }
-
     /**
-     * Metodo que le pide al jugador que elija entre dificultad facil, moderada o dificl. Tambien puede volver al Garaje.
+     Metodo que le pide al jugador que elija entre dificultad facil, moderada o dificl. Tambien puede volver al Garaje.
      * @param stage Ventana donde se muestra la dificultad de la mision para elegir
      */
-    private void dificultadMision(Stage stage, Label dineroMisiones){
-        Label titulo = new Label("Dificultad de la Mision");
-        Button facil = new Button("Mision Facil");
-        Button moderada = new Button("Mision moderada");
-        Button dificil = new Button("Mision dificil");
-        Button volverAlGaraje = new Button("Volver al Garaje");
+
+    private void dificultadMision(Stage stage, Label dineroMisiones) {
+
+        Label titulo = new Label("SELECCIONAR NIVEL");
+        titulo.setStyle(
+                "-fx-font-family: 'Arial Black';" +
+                        "-fx-font-size: 32px;" +
+                        "-fx-text-fill: #00fbff;" +
+                        "-fx-effect: dropshadow(gaussian, #00fbff, 20, 0.5, 0, 0);" +
+                        "-fx-text-transform: uppercase;"
+        );
+
+        Button facil = new Button("FÁCIL");
+        Button moderada = new Button("MODERADA");
+        Button dificil = new Button("DIFÍCIL");
+        Button volverAlGaraje = new Button("VOLVER");
 
         facil.setOnAction(e -> iniciarJuego(stage, "FACIL", dineroMisiones));
         moderada.setOnAction(e -> iniciarJuego(stage, "MODERADA", dineroMisiones));
         dificil.setOnAction(e -> iniciarJuego(stage, "DIFICIL", dineroMisiones));
         volverAlGaraje.setOnAction(e -> abrirGaraje(stage));
 
-        VBox root = new VBox(20, titulo, facil, moderada, dificil, volverAlGaraje);
+
+        String estiloBoton =
+                "-fx-background-color: #fcee0a;" +
+                        "-fx-text-fill: black;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-font-family: 'Courier New';" +
+                        "-fx-background-radius: 0;" +
+                        "-fx-border-color: black;" +
+                        "-fx-border-width: 2;" +
+                        "-fx-cursor: hand;";
+
+        Button[] botones = { facil, moderada, dificil, volverAlGaraje };
+
+        for (Button b : botones) {
+            b.setPrefWidth(250);
+            b.setStyle(estiloBoton);
+
+            b.setOnMouseEntered(e -> b.setStyle(estiloBoton + "-fx-background-color: #ff0055; -fx-text-fill: white;"));
+            b.setOnMouseExited(e -> b.setStyle(estiloBoton));
+        }
+
+
+        volverAlGaraje.setStyle(estiloBoton + "-fx-background-color: #333333; -fx-text-fill: #ff0055; -fx-border-color: #ff0055;");
+
+        VBox root = new VBox(25);
         root.setAlignment(Pos.CENTER);
-        Scene escena = new Scene(root, 600, 400);
+
+        root.setStyle(
+                "-fx-background-color: radial-gradient(center 50% 50%, radius 100%, #1a1a2e, #0f0f1b);" +
+                        "-fx-border-color: #00fbff;" +
+                        "-fx-border-width: 5;" +
+                        "-fx-border-insets: 10;"
+        );
+
+        root.getChildren().addAll(titulo, facil, moderada, dificil, volverAlGaraje);
+
+        Scene escena = new Scene(root, 600, 500);
         stage.setScene(escena);
     }
 
@@ -312,19 +474,19 @@ public class Main extends Application {
                     mapa = new Mapa("mapa.txt");
                     tiempoLimite = 1000;
                     recompensaDinero = 1000;
-                    recompensaCreditos = 10;
+                    recompensaCreditos = 100;
                     break;
                 case "MODERADA":
                     mapa = new Mapa("mapa2.txt");
                     tiempoLimite = 500;
                     recompensaDinero = 2500;
-                    recompensaCreditos = 20;
+                    recompensaCreditos = 200;
                     break;
                 case "DIFICIL":
                     mapa = new Mapa("mapa3.txt");
                     tiempoLimite = 250;
                     recompensaDinero = 7500;
-                    recompensaCreditos = 50;
+                    recompensaCreditos = 500;
                     break;
                 default:
                     throw new IllegalArgumentException("Dificultad no valida");
@@ -358,7 +520,11 @@ public class Main extends Application {
                         garaje,
                         recompensaDinero,
                         recompensaCreditos,
-                        () -> finalizarMision(stage, dineroMisiones, recompensaDinero)
+                        () -> abrirGaraje(stage),
+                        () -> {
+                            borrarArchivoPartida();
+                            stage.setScene(crearMenu(stage));
+                        }
                 );
 
 
@@ -370,11 +536,8 @@ public class Main extends Application {
                 hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
 
                 Button btnSalir = new Button("Salir");
-                btnSalir.setOnAction(e -> Platform.exit());
-
+                btnSalir.setOnAction(e -> abrirGaraje(stage));
                 Label etiquetaDia = new Label("Dia: " + dia);
-
-
                 hud.getChildren().addAll(
                         etiquetaDia,
                         jugador.getLabelNafta(),
@@ -396,28 +559,63 @@ public class Main extends Application {
         }
     }
 
-    private void finalizarMision(Stage stage, Label dineroMisiones, int recompensaDinero){
+    private void finalizarMision(Stage stage,
+                                 Label dineroMisiones,
+                                 Label creditosMisiones,
+                                 boolean gano,
+                                 int recompensaDinero,
+                                 int recompensaCreditos) {
+
         dia++;
-        dineroMision += recompensaDinero;
-        dineroMisiones.setText("Dinero: " + dineroMision);
 
-        int costoMantenimiento = garaje.obtenerCostoMantenimiento();
-        int creditosDespuesMantenimiento = garaje.getCreditos() - costoMantenimiento;
+        int dinero = garaje.getDinero();
+        int creditos = garaje.getCreditos();
 
-        if (creditosDespuesMantenimiento <= 0){
-            Alert alerta = new Alert(Alert.AlertType.ERROR, "Perdiste la partida, te quedaste sin creditos", ButtonType.OK);
-            alerta.showAndWait().ifPresent(response -> {
-                if (response == ButtonType.OK){
-                    borrarArchivoPartida();
-                    Scene menu = crearMenu(stage);
-                    stage.setScene(menu);
-                }
-            });
+        if (gano) {
+            dinero += recompensaDinero;
+            creditos += recompensaCreditos;
         } else {
-            garaje.setCreditos(creditosDespuesMantenimiento);
+            int penalizacion = recompensaCreditos / 2;
+            creditos -= penalizacion;
+        }
+
+        // mantenimiento diario
+        int costoMantenimiento = garaje.obtenerCostoMantenimiento();
+        creditos -= costoMantenimiento;
+
+        if (creditos < 0) creditos = 0;
+
+        garaje.setDinero(dinero);
+        garaje.setCreditos(creditos);
+
+        // actualizar labels
+        dineroMisiones.setText("Dinero: " + dinero);
+        creditosMisiones.setText("Créditos: " + creditos);
+
+        if (creditos <= 0) {
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setTitle("Game Over");
+            alerta.setHeaderText("Te quedaste sin créditos");
+            alerta.setContentText("La partida será eliminada.");
+            alerta.showAndWait();
+
+            borrarArchivoPartida();
+            stage.setScene(crearMenu(stage));
+        } else {
+            Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+            alerta.setTitle("Resultado");
+            alerta.setHeaderText("Misión finalizada");
+            alerta.setContentText(
+                    gano
+                            ? "Ganaste la misión.\n+" + recompensaDinero + " dinero\n+" + recompensaCreditos + " créditos\nMantenimiento: -" + costoMantenimiento
+                            : "Perdiste la misión.\nPenalización: -" + (recompensaCreditos / 2) + " créditos\nMantenimiento: -" + costoMantenimiento
+            );
+            alerta.showAndWait();
+
             abrirGaraje(stage);
         }
     }
+
 
     private void borrarArchivoPartida(){
         if (nombreJugador != null && !nombreJugador.isEmpty()){
