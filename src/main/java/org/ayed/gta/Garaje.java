@@ -23,6 +23,7 @@ public class Garaje {
         this.creditos = 0;
         this.vehiculos = new Lista<>();
         this.espera = new Cola<>();
+
     }
 
     /**
@@ -226,11 +227,11 @@ public class Garaje {
     public int enEspera() { return espera.tamanio(); }
     public boolean hayLugar() { return vehiculos.tamanio() < capacidadMaxima; }
 
-public int getDinero() {
-    return dinero;
+    public int getDinero() {
+    return this.dinero;
 }
 
-public void setDinero(int dinero) {
+    public void setDinero(int dinero) {
     this.dinero = dinero;
 }
 }

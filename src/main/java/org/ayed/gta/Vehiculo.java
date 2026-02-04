@@ -2,6 +2,7 @@ package org.ayed.gta;
 
 public abstract class Vehiculo {
     protected String nombre;
+    protected String marca;
     protected TipoVehiculo tipo;
     protected int precio;
     protected int cantRuedas;
@@ -22,7 +23,12 @@ public abstract class Vehiculo {
         this.nombre = nombre;
         this.precio = precio;
         this.capacidadNafta = capacidadNafta;
+        this.marca = nombre.split(" ")[0];
 
+    }
+
+    public String getMarca(){
+        return marca;
     }
 
     /**

@@ -16,6 +16,7 @@ import java.io.FileNotFoundException;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import org.ayed.gta.*;
+import org.ayed.tda.vector.Vector;
 
 import java.io.*;
 
@@ -26,6 +27,7 @@ public class Main extends Application {
     private String nombreJugador;
     private int dia = 1;
     private int dineroMision = 0;
+    private Label dineroMisiones;
 
 
     /**
@@ -184,7 +186,7 @@ public class Main extends Application {
                         "-fx-font-size: 16px;"
         );
 
-        Label dineroMisiones = new Label("Dinero: $" + garaje.getDinero());
+        dineroMisiones = new Label("Dinero: $" + garaje.getDinero());
         dineroMisiones.setStyle("-fx-text-fill: #00e5ff;");
 
         Label etiquetaDia = new Label("Día: " + dia);
@@ -213,10 +215,11 @@ public class Main extends Application {
 
         Button jugar = new Button("▶ JUGAR MISIÓN");
         Button agregarVehiculo = new Button("➕ AGREGAR VEHÍCULO");
+        Button buscarVehiculo = new Button("🔍 BUSCAR VEHÍCULO");
         Button guardarPartida = new Button("💾 GUARDAR PARTIDA");
         Button volverAlMenuPrincipal = new Button("⏮ VOLVER");
 
-        Button[] botones = { jugar, agregarVehiculo, guardarPartida, volverAlMenuPrincipal };
+        Button[] botones = { jugar, agregarVehiculo, buscarVehiculo, guardarPartida, volverAlMenuPrincipal };
 
         for (Button b : botones) {
             b.setPrefWidth(230);
@@ -229,7 +232,7 @@ public class Main extends Application {
             );
         }
 
-        VBox panelBotones = new VBox(12, jugar, agregarVehiculo, guardarPartida, volverAlMenuPrincipal);
+        VBox panelBotones = new VBox(12, jugar, agregarVehiculo, buscarVehiculo, guardarPartida, volverAlMenuPrincipal);
         panelBotones.setAlignment(Pos.CENTER);
 
         agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
@@ -244,6 +247,11 @@ public class Main extends Application {
             }
         });
 
+        buscarVehiculo.setOnAction(e -> {
+            Concesionario concesionario = new Concesionario();
+            ventanaBuscarVehiculo(stage, concesionario, vehiculos, dineroMisiones);
+        });
+
         volverAlMenuPrincipal.setOnAction(e -> {
             Scene menu = crearMenu(stage);
             stage.setScene(menu);
@@ -253,6 +261,72 @@ public class Main extends Application {
 
         root.getChildren().addAll(titulo, barraInfo, vehiculos, panelBotones);
         stage.setScene(new Scene(root, 750, 520));
+    }
+
+    private void ventanaBuscarVehiculo(Stage stage, Concesionario concesionario, ListView<String> vehiculos, Label dineroMisiones){
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Buscar Vehículo");
+        dialog.setHeaderText("INGRESE EL NOMBRE O LA MARCA DEL VEHÍCULO");
+        dialog.showAndWait().ifPresent(busqueda -> {
+            String busquedaLower = busqueda.toLowerCase();
+            Vector<Vehiculo> encontradosPorMarca = new Vector<>();
+
+            for (int i = 0; i < concesionario.getVehiculos().tamanio(); i++){
+                Vehiculo v = concesionario.getVehiculos().dato(i);
+                String nombreVehiculo = v.getNombre().toLowerCase();
+                String[] nombreDividido = nombreVehiculo.split(" ");
+                String marca = nombreDividido[0];
+
+                if (marca.toLowerCase().contains(busquedaLower)) {
+                    encontradosPorMarca.agregar(v);
+                }
+            }
+
+            StringBuilder sb = new StringBuilder();
+
+            if (encontradosPorMarca.tamanio() > 0) {
+                sb.append("Vehículos encontrados por marca:\n");
+                for (int i = 0; i < encontradosPorMarca.tamanio(); i++) {
+                    sb.append(encontradosPorMarca.dato(i).getNombre()).append("\n");
+                }
+            }
+
+            if (sb.length() > 0) {
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Resultados de Búsqueda");
+                alert.setHeaderText(null);
+                alert.setContentText(sb.toString());
+                alert.showAndWait();
+            } else {
+                new Alert(Alert.AlertType.WARNING, "No se encontraron vehículos con esa marca o nombre.", ButtonType.OK).showAndWait();
+            }
+
+            if (encontradosPorMarca.tamanio() > 0) {
+                TextInputDialog compraDialog = new TextInputDialog();
+                compraDialog.setTitle("Comprar Vehículo");
+                compraDialog.setHeaderText("Ingresa el nombre del vehículo que deseas comprar:");
+                compraDialog.showAndWait().ifPresent(nombre -> {
+                    if (nombre != null && !nombre.isEmpty()) {
+                        Vehiculo vehiculoComprado = concesionario.comprarVehiculoPorNombre(nombre, garaje, garaje.getCreditos());
+                        if (vehiculoComprado != null) {
+                            garaje.setDinero(garaje.getDinero() - vehiculoComprado.getPrecio());
+                            dineroMisiones.setText("Dinero: " + garaje.getDinero());
+                            new Alert(Alert.AlertType.INFORMATION, "¡Vehículo comprado con éxito!", ButtonType.OK).showAndWait();
+                            actualizarListaVehiculosEnGaraje(vehiculos);
+                        } else {
+                            new Alert(Alert.AlertType.ERROR, "No se pudo comprar el vehículo. Verifica que el nombre sea correcto y que tengas suficiente dinero.", ButtonType.OK).showAndWait();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public void actualizarListaVehiculosEnGaraje(ListView<String> listView){
+        listView.getItems().clear();
+        for (int i = 0; i < garaje.getVehiculos().tamanio(); i++) {
+            listView.getItems().add(garaje.getVehiculos().dato(i).toString());  // Agregar cada vehículo
+        }
     }
 
     /**

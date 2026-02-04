@@ -36,30 +36,31 @@ public class Concesionario {
     }
 
     /**
+     * Devuelve el inventario completo de vehiculos.
+     * @return Vector de vehiculos.
+     */
+    public Vector<Vehiculo> getVehiculos() {
+        return this.inventario;
+    }
+
+    /**
      * Busca vehículos en el inventario cuyo nombre contenga la cadena indicada.
      *
-     * @param nombre Subcadena a buscar en el nombre del vehículo.
+     * @param nombreBuscado Subcadena a buscar en el nombre del vehículo.
      * @return Vector de vehículos encontrados que coinciden con la búsqueda.
      */
-    public Vector<Vehiculo> buscarVehiculoPorNombre(String nombre){
+    public Vector<Vehiculo> buscarVehiculoPorNombre(String nombreBuscado){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();
 
-        nombre = nombre.toLowerCase();
+        nombreBuscado = nombreBuscado.toLowerCase();
 
         for (int i = 0; i < inventario.tamanio(); i++){
             Vehiculo transporte = inventario.dato(i);
-            if (transporte.getNombre().toLowerCase().contains(nombre)){
+            if (transporte.getNombre().toLowerCase().contains(nombreBuscado)){
                 encontrados.agregar(transporte);
             }
         }
-        if (encontrados.tamanio() == 0) {
-            System.out.println("No se encontraron vehículos con el nombre \"" + nombre + "\".");
-        } else {
-            System.out.println("Vehículos encontrados con el nombre \"" + nombre + "\":");
-            for (int i = 0; i < encontrados.tamanio(); i++) {
-                System.out.println(encontrados.dato(i).getNombre());
-            }
-        }
+
         return encontrados;
     }
 
@@ -67,24 +68,23 @@ public class Concesionario {
      * Busca vehículos en el inventario cuya marca (primer palabra del nombre) coincida
      * con la cadena indicada.
      *
-     * @param nombre Marca a buscar.
+     * @param marcaBuscada Marca a buscar.
      * @return Vector de vehículos encontrados de la marca indicada.
      */
-    public Vector<Vehiculo> buscarVehiculoPorMarca(String nombre){
+    public Vector<Vehiculo> buscarVehiculoPorMarca(String marcaBuscada){
         Vector<Vehiculo> encontrados = new Vector<Vehiculo>();
 
-        nombre = nombre.toLowerCase();
+        marcaBuscada = marcaBuscada.toLowerCase();
 
         for (int i = 0; i < inventario.tamanio(); i++){
             Vehiculo transporte = inventario.dato(i);
-            String[] partes = transporte.getNombre().split(" ");
-            String marca = partes[0].toLowerCase();
-            if (marca.contains(nombre)){
+            if (transporte.getMarca().toLowerCase().contains(marcaBuscada)) {
                 encontrados.agregar(transporte);
             }
         }
         return encontrados;
     }
+
 
     /**
      * Permite comprar un vehículo por su nombre.
@@ -125,13 +125,14 @@ public class Concesionario {
             return null;
         }
 
+        int dineroRestante = dineroJugador - encontrado.getPrecio();
+        garaje.setDinero(dineroRestante);
+
+        this.getVehiculos().eliminar(indice);
+
+        System.out.println("Compraste el vehículo: " + encontrado.getNombre());
+
         garaje.agregarVehiculo(encontrado);
-
-        if (indice != -1){
-            inventario.eliminar(indice);
-        }
-
-        System.out.println("Compraste el vehiculo: " + encontrado.getNombre());
         return encontrado;
 
     }
