@@ -1,5 +1,6 @@
-Creditos =784
-Dia = 2
-DineroMision =1000
-Vehiculo =EXOTICO,Lambo,1000,50,0,0
-Vehiculo =MOTO,Yamaha,500,30,20,10
+Creditos =9640
+Dia = 5
+DineroMision =3500
+Vehiculo =EXOTICO,Lambo,1000,50,38,30
+Vehiculo =MOTO,Yamaha,500,30,24,6
+Vehiculo =AUTO,Ferrari,10000,20,0,0

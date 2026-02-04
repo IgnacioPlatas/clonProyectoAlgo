@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Alert;
 import javafx.application.Platform;
 import org.ayed.tda.lista.Lista;
+import java.util.function.Consumer;
 
 public class JugadorFX extends Pane {
 
@@ -27,6 +28,7 @@ public class JugadorFX extends Pane {
     private Runnable volverAGaraje;
     private Runnable volverAMenu;
     private boolean ganoVehiculoExotico = false;
+    private Consumer<Boolean> finMision;
     private Garaje garaje;
     private Lista<Coordenada> recompensasTomadas = new Lista<>();
     private boolean ganoEnRosa = false;
@@ -35,7 +37,7 @@ public class JugadorFX extends Pane {
     public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX,
                      RelojJuego reloj, Garaje garaje,
                      int recompensaDinero, int recompensaCreditos,
-                     Runnable volverAGaraje, Runnable volverAMenu) {
+                     Runnable volverAGaraje, Runnable volverAMenu, Consumer<Boolean> finMision) {
 
         this.mapa = mapa;
         this.vehiculo = vehiculo;
@@ -46,6 +48,7 @@ public class JugadorFX extends Pane {
         this.recompensaCreditos = recompensaCreditos;
         this.volverAGaraje = volverAGaraje;
         this.volverAMenu = volverAMenu;
+        this.finMision = finMision;
 
         buscarSalida();
         destino = buscarDestino();
@@ -219,7 +222,8 @@ public class JugadorFX extends Pane {
         if (ganoEnRosa) {
             darRecompensaRosa();
         }
-
+        // le avisamos al Main que ganó
+        finMision.accept(true);
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
@@ -231,22 +235,17 @@ public class JugadorFX extends Pane {
                         (ganoVehiculoExotico ? "\n¡Ganaste un vehículo exótico rosa!" : "")
         );
         alert.showAndWait();
-
-        // le avisamos al Main que ganó
-        volverAGaraje.run();
     }
 
     private void perderJuego(String mensaje) {
         terminado = true;
-
+        finMision.accept(false);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
 
-        // false = perdió la misión
-        volverAGaraje.run();
     }
 
 

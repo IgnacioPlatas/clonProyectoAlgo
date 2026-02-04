@@ -43,7 +43,7 @@ public class Main extends Application {
     /**
      * Metodo que hace que el jugador elija entre si inicar una nueva partida, cargar una partida o salir del juego.
      * @param stage Venatana del Menu
-     * @return La escena que contiene todo el menu principal
+     * @return La escena que contiene el menu principal
      */
 
     private Scene crearMenu(Stage stage) {
@@ -129,6 +129,11 @@ public class Main extends Application {
         return new Scene(root, 650, 500);
     }
 
+    private void abrirMenu(Stage stage) {
+        Scene menu = crearMenu(stage);
+        stage.setScene(menu);
+    }
+
 
     /**
      * Metodo que solicita el nombre del jugador y muestra los vehiculos que tiene en la partida.
@@ -173,8 +178,8 @@ public class Main extends Application {
                         "-fx-effect: dropshadow(gaussian, #ff0055, 15, 0.3, 0, 0);"
         );
 
-        Label creditos = new Label("Créditos: $" + garaje.getCreditos());
-        creditos.setStyle(
+        Label creditosMisiones = new Label("Créditos: $" + garaje.getCreditos());
+        creditosMisiones.setStyle(
                 "-fx-text-fill: #00e5ff;" +
                         "-fx-font-size: 16px;"
         );
@@ -185,7 +190,7 @@ public class Main extends Application {
         Label etiquetaDia = new Label("Día: " + dia);
         etiquetaDia.setStyle("-fx-text-fill: #00e5ff;");
 
-        HBox barraInfo = new HBox(40, creditos, dineroMisiones, etiquetaDia);
+        HBox barraInfo = new HBox(40, creditosMisiones, dineroMisiones, etiquetaDia);
         barraInfo.setAlignment(Pos.CENTER);
         barraInfo.setStyle(
                 "-fx-background-color: #0a0014;" +
@@ -354,6 +359,7 @@ public class Main extends Application {
 
                     if (dineroMision >= precio) {
                         dineroMision -= precio;
+                        garaje.setDinero(dineroMision);
                         Vehiculo v = null;
 
                         switch (tipo) {
@@ -375,7 +381,6 @@ public class Main extends Application {
 
                         if (valido) {
                             garaje.agregarVehiculo(v);
-                            garaje.setCreditos(garaje.getCreditos() - precio);
                             new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
                             abrirGaraje(stage);
                         } else {
@@ -512,6 +517,9 @@ public class Main extends Application {
                 RelojJuego reloj = new RelojJuego(tiempoLimite);
 
                 MapaFX mapaFX = new MapaFX(mapa);
+
+                Label etiquetaDia = new Label("Dia: " + dia);
+                Label creditosMisiones = new Label("Créditos: $" + garaje.getCreditos());
                 JugadorFX jugador = new JugadorFX(
                         mapa,
                         vehiculo,
@@ -521,9 +529,10 @@ public class Main extends Application {
                         recompensaDinero,
                         recompensaCreditos,
                         () -> abrirGaraje(stage),
-                        () -> {
-                            borrarArchivoPartida();
-                            stage.setScene(crearMenu(stage));
+                        () -> abrirMenu(stage),
+                        (gano) -> {
+                            System.out.println("¿Ganó la misión? " + gano);
+                            finalizarMision(stage, dineroMisiones, creditosMisiones, etiquetaDia, gano, recompensaDinero, recompensaCreditos);
                         }
                 );
 
@@ -537,7 +546,6 @@ public class Main extends Application {
 
                 Button btnSalir = new Button("Salir");
                 btnSalir.setOnAction(e -> abrirGaraje(stage));
-                Label etiquetaDia = new Label("Dia: " + dia);
                 hud.getChildren().addAll(
                         etiquetaDia,
                         jugador.getLabelNafta(),
@@ -550,6 +558,8 @@ public class Main extends Application {
 
                 Scene escena = new Scene(root, 1000, 600);
                 stage.setScene(escena);
+
+
                 jugador.requestFocus();
 
             }
@@ -562,6 +572,7 @@ public class Main extends Application {
     private void finalizarMision(Stage stage,
                                  Label dineroMisiones,
                                  Label creditosMisiones,
+                                 Label etiquetaDia,
                                  boolean gano,
                                  int recompensaDinero,
                                  int recompensaCreditos) {
@@ -588,11 +599,15 @@ public class Main extends Application {
         garaje.setDinero(dinero);
         garaje.setCreditos(creditos);
 
+        dineroMision = dinero;
+
         // actualizar labels
         dineroMisiones.setText("Dinero: " + dinero);
         creditosMisiones.setText("Créditos: " + creditos);
 
-        if (creditos <= 0) {
+        sumarDia(etiquetaDia);
+
+        if (creditos == 0) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);
             alerta.setTitle("Game Over");
             alerta.setHeaderText("Te quedaste sin créditos");
@@ -602,18 +617,9 @@ public class Main extends Application {
             borrarArchivoPartida();
             stage.setScene(crearMenu(stage));
         } else {
-            Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-            alerta.setTitle("Resultado");
-            alerta.setHeaderText("Misión finalizada");
-            alerta.setContentText(
-                    gano
-                            ? "Ganaste la misión.\n+" + recompensaDinero + " dinero\n+" + recompensaCreditos + " créditos\nMantenimiento: -" + costoMantenimiento
-                            : "Perdiste la misión.\nPenalización: -" + (recompensaCreditos / 2) + " créditos\nMantenimiento: -" + costoMantenimiento
-            );
-            alerta.showAndWait();
-
             abrirGaraje(stage);
         }
+
     }
 
 
@@ -754,6 +760,8 @@ public class Main extends Application {
                             new Alert(Alert.AlertType.ERROR, "Formato incorrecto en la línea del archivo de partida", ButtonType.OK).showAndWait();
                         }
                     }
+
+                    garaje.setDinero(dineroMision);
 
                     abrirGaraje(stage);
 
