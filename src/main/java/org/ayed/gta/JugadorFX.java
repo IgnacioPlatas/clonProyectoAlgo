@@ -23,6 +23,7 @@ public class JugadorFX extends Pane {
     private boolean terminado = false;
     private Label labelNafta;
     private Label labelTiempo;
+    private Label labelCreditos;
     private int recompensaDinero;
     private int recompensaCreditos;
     private Runnable volverAGaraje;
@@ -104,22 +105,27 @@ public class JugadorFX extends Pane {
     private void crearHUD() {
         labelNafta = new Label();
         labelTiempo = new Label();
+        labelCreditos = new Label();
 
         labelNafta.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
         labelTiempo.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
+        labelCreditos.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
 
         labelNafta.setLayoutX(10);
         labelNafta.setLayoutY(10);
         labelTiempo.setLayoutX(10);
         labelTiempo.setLayoutY(30);
+        labelCreditos.setLayoutX(10);
+        labelCreditos.setLayoutY(50);
 
-        getChildren().addAll(labelNafta, labelTiempo);
+        getChildren().addAll(labelNafta, labelTiempo, labelCreditos);
         actualizarHUD();
     }
 
     private void actualizarHUD() {
         labelNafta.setText("⛽ Nafta: " + vehiculo.getNivelNafta() + "/" + vehiculo.getCapacidadNafta());
         labelTiempo.setText("⏱ Tiempo: " + (int) reloj.getMinutos() + "/" + (int) reloj.getLimiteTiempo());
+        labelCreditos.setText("Créditos: " + garaje.getCreditos());
     }
 
     private void dibujarJugador() {
@@ -185,6 +191,8 @@ public class JugadorFX extends Pane {
 
         if (chance < 85) {
             bonusCreditos = 500 + (int)(Math.random() * 500);
+            garaje.setCreditos(garaje.getCreditos() + bonusCreditos);
+            actualizarHUD();
         } else {
             Vehiculo exotico = crearExoticoAleatorio();
             garaje.agregarVehiculo(exotico);
