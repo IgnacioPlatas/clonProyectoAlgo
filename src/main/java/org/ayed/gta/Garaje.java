@@ -13,6 +13,7 @@ public class Garaje {
     private Cola<Vehiculo> espera;
     private int creditos;
     private int capacidadMaxima;
+    private int dinero;
 
     /**
      * Constructor de garaje con capacidad inicial de 5 vehículos y 0 créditos.
@@ -37,7 +38,7 @@ public class Garaje {
         if (vehiculos.tamanio() < capacidadMaxima) {
             vehiculos.agregar(vehiculo);
         } else {
-            // Garaje lleno -> va a la zona de espera
+
             espera.agregar(vehiculo);
         }
     }
@@ -224,6 +225,13 @@ public class Garaje {
     public int ocupados() { return vehiculos.tamanio(); }
     public int enEspera() { return espera.tamanio(); }
     public boolean hayLugar() { return vehiculos.tamanio() < capacidadMaxima; }
+
+public int getDinero() {
+    return dinero;
 }
 
+public void setDinero(int dinero) {
+    this.dinero = dinero;
+}
+}
 

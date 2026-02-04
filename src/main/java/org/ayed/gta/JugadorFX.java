@@ -25,6 +25,7 @@ public class JugadorFX extends Pane {
     private int recompensaDinero;
     private int recompensaCreditos;
     private Runnable volverAGaraje;
+    private Runnable volverAMenu;
     private boolean ganoVehiculoExotico = false;
     private Garaje garaje;
     private Lista<Coordenada> recompensasTomadas = new Lista<>();
@@ -33,7 +34,8 @@ public class JugadorFX extends Pane {
 
     public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX,
                      RelojJuego reloj, Garaje garaje,
-                     int recompensaDinero, int recompensaCreditos, Runnable volverAGaraje) {
+                     int recompensaDinero, int recompensaCreditos,
+                     Runnable volverAGaraje, Runnable volverAMenu) {
 
         this.mapa = mapa;
         this.vehiculo = vehiculo;
@@ -43,6 +45,7 @@ public class JugadorFX extends Pane {
         this.recompensaDinero = recompensaDinero;
         this.recompensaCreditos = recompensaCreditos;
         this.volverAGaraje = volverAGaraje;
+        this.volverAMenu = volverAMenu;
 
         buscarSalida();
         destino = buscarDestino();
@@ -179,7 +182,6 @@ public class JugadorFX extends Pane {
 
         if (chance < 85) {
             bonusCreditos = 500 + (int)(Math.random() * 500);
-            garaje.setCreditos(garaje.getCreditos() + bonusCreditos);
         } else {
             Vehiculo exotico = crearExoticoAleatorio();
             garaje.agregarVehiculo(exotico);
@@ -214,56 +216,42 @@ public class JugadorFX extends Pane {
     private void terminarJuego() {
         terminado = true;
 
-        if (garaje != null) {
-            garaje.setCreditos(garaje.getCreditos() + recompensaCreditos);
-            if (ganoEnRosa) {
-                darRecompensaRosa();
-            }
+        if (ganoEnRosa) {
+            darRecompensaRosa();
         }
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
         alert.setContentText(
-                        "¡Llegaste al destino!" +
+                "¡Llegaste al destino!" +
                         "\nDinero ganado: $" + recompensaDinero +
                         "\nCréditos ganados: " + recompensaCreditos +
-                        (bonusCreditos > 0 ? "\nBonus rosa: +" + bonusCreditos + " créditos" : "")
-                        + (ganoVehiculoExotico ? "\n¡Ganaste un vehículo exótico rosa!" : "")
+                        (bonusCreditos > 0 ? "\nBonus rosa: +" + bonusCreditos + " créditos" : "") +
+                        (ganoVehiculoExotico ? "\n¡Ganaste un vehículo exótico rosa!" : "")
         );
         alert.showAndWait();
 
+        // le avisamos al Main que ganó
         volverAGaraje.run();
     }
 
     private void perderJuego(String mensaje) {
         terminado = true;
 
-        if (garaje != null) {
-            int penalizacion = recompensaCreditos;
-
-            int nuevosCreditos = garaje.getCreditos() - penalizacion;
-
-            if (nuevosCreditos < 0) {
-                nuevosCreditos = 0;
-            }
-
-            garaje.setCreditos(nuevosCreditos);
-        }
-
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Fin del juego");
         alert.setHeaderText(null);
-        alert.setContentText(
-                mensaje +
-                        "\nPerdiste " + recompensaCreditos + " créditos"
-        );
+        alert.setContentText(mensaje);
         alert.showAndWait();
 
+        // false = perdió la misión
         volverAGaraje.run();
     }
 
-        private boolean puedeMoverse ( int f, int c){
+
+
+    private boolean puedeMoverse ( int f, int c){
             boolean sePuede = true;
 
             if (f < 0 || f >= mapa.getFilas() || c < 0 || c >= mapa.getColumnas()) {
