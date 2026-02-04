@@ -52,6 +52,14 @@ public class Concesionario {
                 encontrados.agregar(transporte);
             }
         }
+        if (encontrados.tamanio() == 0) {
+            System.out.println("No se encontraron vehículos con el nombre \"" + nombre + "\".");
+        } else {
+            System.out.println("Vehículos encontrados con el nombre \"" + nombre + "\":");
+            for (int i = 0; i < encontrados.tamanio(); i++) {
+                System.out.println(encontrados.dato(i).getNombre());
+            }
+        }
         return encontrados;
     }
 
@@ -69,8 +77,9 @@ public class Concesionario {
 
         for (int i = 0; i < inventario.tamanio(); i++){
             Vehiculo transporte = inventario.dato(i);
-            String marca = transporte.getNombre().split(" ")[0];
-            if (marca.toLowerCase().contains(nombre)){
+            String[] partes = transporte.getNombre().split(" ");
+            String marca = partes[0].toLowerCase();
+            if (marca.contains(nombre)){
                 encontrados.agregar(transporte);
             }
         }
@@ -131,8 +140,10 @@ public class Concesionario {
      * Muestra por consola todos los vehículos disponibles en el inventario del concesionario.
      */
     public void mostrarInventario(){
+        System.out.println("INVENTARIO DEL CONCESIONARIO");
         for (int i = 0; i < inventario.tamanio(); i++){
-            System.out.println(inventario.dato(i));
+            Vehiculo vehiculo = inventario.dato(i);
+            System.out.println(vehiculo.getNombre() + " - Precio: $" + vehiculo.getPrecio());
         }
     }
 }
