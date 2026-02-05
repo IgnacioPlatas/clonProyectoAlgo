@@ -5,13 +5,12 @@
 
 1. CORVATTA, JULIETA ABRIL - 112676 (Delegado)
 2. PLATAS, IGNACIO FACUNDO - 112698
-3. VALLEJO TIMA, MAXIMILIANO - 112824
-4. VAZQUEZ BANDERA, TADEO - 111093
 
 ## Entregables:
 
-1. [Informe de complejidad algorítmica](https://www.enlaceaca.com/)
+1. [Informe de complejidad algorítmica](https://docs.google.com/document/d/11iGW-OjEVmieTLct11TbGxnzk7kBnyDGjYT1wUx6qoQ/edit?usp=sharing)
 2. [Video de demostración del programa](https://www.enlaceaca.com/)
+3. [UML](https://drive.google.com/file/d/17Lmo3erz2eX83I8sNQN0-_sslcPw1ArB/view?usp=sharing)
 
 ## Proyecto
 
@@ -38,5 +37,11 @@ mvn test
 
 ## Aclaraciones para el corrector
 
-Si necesitan aclarar o justificar alguna decisión de implementación,
-lo pueden hacer escribiendo en esta sección del README.
+- El costo de mantenimiento de los vehículos se descuenta automáticamente al comenzar cada nuevo día dentro del juego.
+Este cobro se realiza de forma interna por el sistema y no se muestra ningún aviso al jugador, ya que forma parte de una mecánica automática asociada al paso del tiempo.
+Por este motivo, el jugador debe considerar que sus créditos disminuirán con el avance de los días, aun cuando no reciba una notificación explícita indicando que se realizó el cobro.
+- El garaje principal cuenta con una capacidad máxima inicial de 5 vehículos.
+  El jugador puede seguir comprando vehículos aun cuando el garaje se encuentre lleno; sin embargo, estos vehículos adicionales no estarán disponibles para su uso inmediato, ya que se almacenan en un garaje auxiliar.
+El juego no informa al jugador cuando un vehículo es enviado al garaje auxiliar, por lo que este comportamiento se produce de manera implícita al superar la capacidad del garaje principal.
+Para poder utilizar los vehículos almacenados en el garaje auxiliar, el jugador deberá comprar espacios adicionales para ampliar el garaje principal.
+Únicamente los vehículos que se encuentren dentro del garaje principal podrán ser seleccionados y utilizados en las misiones.
