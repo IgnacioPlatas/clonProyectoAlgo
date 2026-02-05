@@ -1,5 +1,6 @@
 package org.ayed.gta;
 
+import javafx.scene.control.Label;
 import org.ayed.tda.vector.Vector;
 
 public class Concesionario {
@@ -132,7 +133,12 @@ public class Concesionario {
 
         System.out.println("Compraste el vehículo: " + encontrado.getNombre());
 
-        garaje.agregarVehiculo(encontrado);
+        if (garaje.vehiculosEnEspera() < garaje.getCapacidadMaxima()){
+            garaje.agregarVehiculo(encontrado);
+        } else {
+            garaje.getZonaEspera().agregar(encontrado);
+        }
+
         return encontrado;
 
     }

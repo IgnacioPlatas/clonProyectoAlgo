@@ -30,6 +30,7 @@ public class Main extends Application {
     private int dia = 1;
     private int dineroMision = 0;
     private Label dineroMisiones;
+    private Label creditosMisiones;
 
 
     /**
@@ -182,7 +183,7 @@ public class Main extends Application {
                         "-fx-effect: dropshadow(gaussian, #ff0055, 15, 0.3, 0, 0);"
         );
 
-        Label creditosMisiones = new Label("Créditos: $" + garaje.getCreditos());
+        creditosMisiones = new Label("Créditos: $" + garaje.getCreditos());
         creditosMisiones.setStyle(
                 "-fx-text-fill: #00e5ff;" +
                         "-fx-font-size: 16px;"
@@ -216,12 +217,12 @@ public class Main extends Application {
         }
 
         Button jugar = new Button("▶ JUGAR MISIÓN");
-        Button agregarVehiculo = new Button("➕ AGREGAR VEHÍCULO");
+        Button comprarEspacio = new Button("COMPRAR ESPACIO");
         Button buscarVehiculo = new Button("🔍 BUSCAR VEHÍCULO");
         Button guardarPartida = new Button("💾 GUARDAR PARTIDA");
         Button volverAlMenuPrincipal = new Button("⏮ VOLVER");
 
-        Button[] botones = { jugar, agregarVehiculo, buscarVehiculo, guardarPartida, volverAlMenuPrincipal };
+        Button[] botones = { jugar, comprarEspacio, buscarVehiculo, guardarPartida, volverAlMenuPrincipal };
 
         for (Button b : botones) {
             b.setPrefWidth(230);
@@ -234,10 +235,10 @@ public class Main extends Application {
             );
         }
 
-        VBox panelBotones = new VBox(12, jugar, agregarVehiculo, buscarVehiculo, guardarPartida, volverAlMenuPrincipal);
+        VBox panelBotones = new VBox(12, jugar, comprarEspacio, buscarVehiculo, guardarPartida, volverAlMenuPrincipal);
         panelBotones.setAlignment(Pos.CENTER);
 
-        agregarVehiculo.setOnAction(e -> ventanaAgregarVehiculo(stage));
+        comprarEspacio.setOnAction(e -> ventanaComprarEspacio(stage, vehiculos));
 
         jugar.setOnAction(e -> {
             int index = vehiculos.getSelectionModel().getSelectedIndex();
@@ -263,6 +264,46 @@ public class Main extends Application {
 
         root.getChildren().addAll(titulo, barraInfo, vehiculos, panelBotones);
         stage.setScene(new Scene(root, 750, 520));
+    }
+
+    private void ventanaComprarEspacio(Stage stage, ListView<String> vehiculos) {
+        // Este método es para que el jugador pueda comprar espacio en el garaje
+        TextInputDialog cantidadEspaciosDialog = new TextInputDialog();
+        cantidadEspaciosDialog.setTitle("Comprar Espacio");
+        cantidadEspaciosDialog.setHeaderText("No tienes espacio suficiente en el garaje. ¿Cuántos espacios deseas comprar?");
+        cantidadEspaciosDialog.showAndWait().ifPresent(cantidad -> {
+            try {
+                int espacios = Integer.parseInt(cantidad);
+                if (espacios > 0) {
+                    // Verificar si tiene suficiente dinero para comprar los espacios
+                    int costoTotal = espacios * Garaje.COSTO_POR_ESPACIO;
+
+                    if (garaje.getCreditos() >= costoTotal) {
+                        garaje.setCreditos(garaje.getCreditos() - costoTotal);
+                        garaje.comprarEspacios(espacios);
+                        new Alert(Alert.AlertType.INFORMATION, "Espacios comprados exitosamente.", ButtonType.OK).showAndWait();
+                        moverVehiculosDeEsperaAlGaraje();
+                        actualizarListaVehiculosEnGaraje(vehiculos);
+                        creditosMisiones.setText("Créditos: $" + garaje.getCreditos());
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "No tienes suficientes créditos para comprar los espacios.", ButtonType.OK).showAndWait();
+                    }
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "Debes ingresar un número positivo de espacios.", ButtonType.OK).showAndWait();
+                }
+            } catch (NumberFormatException ex) {
+                new Alert(Alert.AlertType.ERROR, "Por favor ingresa un número válido.", ButtonType.OK).showAndWait();
+            }
+        });
+    }
+    private void moverVehiculosDeEsperaAlGaraje(){
+        if (garaje.getZonaEspera().tamanio() > 0) {
+            // Iteramos sobre la cola de vehículos en espera
+            while (!garaje.getZonaEspera().vacio()) {
+                Vehiculo vehiculoEnEspera = garaje.getZonaEspera().eliminar();  // Eliminamos el vehículo de la cola de espera
+                garaje.agregarVehiculo(vehiculoEnEspera);  // Moverlo al garaje
+            }
+        }
     }
 
     private void ventanaBuscarVehiculo(Stage stage, Concesionario concesionario, ListView<String> vehiculos, Label dineroMisiones){
@@ -779,6 +820,8 @@ public class Main extends Application {
                 writer.newLine();
                 writer.write("DineroMision =" + dineroMision);
                 writer.newLine();
+                writer.write("Espacios =" + garaje.getEspacios());
+                writer.newLine();
 
                 for (int i = 0; i < garaje.getVehiculos().tamanio(); i++){
                     Vehiculo v = garaje.getVehiculos().dato(i);
@@ -827,6 +870,10 @@ public class Main extends Application {
 
                                 case "DineroMision":
                                     dineroMision = Integer.parseInt(partes[1].trim());
+                                    break;
+
+                                case "Espacios":
+                                    garaje.setEspacios(Integer.parseInt(partes[1].trim()));
                                     break;
 
                                 case "Vehiculo":
