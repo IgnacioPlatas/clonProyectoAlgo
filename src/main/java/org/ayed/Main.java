@@ -7,6 +7,8 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
 import javafx.scene.layout.VBox;
@@ -287,7 +289,11 @@ public class Main extends Application {
             if (encontradosPorMarca.tamanio() > 0) {
                 sb.append("Vehículos encontrados por marca:\n");
                 for (int i = 0; i < encontradosPorMarca.tamanio(); i++) {
-                    sb.append(encontradosPorMarca.dato(i).getNombre()).append("\n");
+                    Vehiculo v = encontradosPorMarca.dato(i);
+                    sb.append(v.getNombre())
+                            .append(" - Precio: $")
+                            .append(v.getPrecio())
+                            .append("\n");
                 }
             }
 
@@ -304,17 +310,70 @@ public class Main extends Application {
             if (encontradosPorMarca.tamanio() > 0) {
                 TextInputDialog compraDialog = new TextInputDialog();
                 compraDialog.setTitle("Comprar Vehículo");
-                compraDialog.setHeaderText("Ingresa el nombre del vehículo que deseas comprar:");
+                compraDialog.setHeaderText("Dinero disponible: $" + garaje.getDinero() + "\n" +"Ingresa el nombre del vehículo que deseas comprar:");
                 compraDialog.showAndWait().ifPresent(nombre -> {
                     if (nombre != null && !nombre.isEmpty()) {
-                        Vehiculo vehiculoComprado = concesionario.comprarVehiculoPorNombre(nombre, garaje, garaje.getCreditos());
+                        Vehiculo vehiculoComprado = null;
+
+                        for (int i = 0; i < concesionario.getVehiculos().tamanio(); i++) {
+                            Vehiculo v = concesionario.getVehiculos().dato(i);
+                            if (v.getNombre().equalsIgnoreCase(nombre) && vehiculoComprado == null) {
+                                vehiculoComprado = v;
+                            }
+                        }
+
                         if (vehiculoComprado != null) {
-                            garaje.setDinero(garaje.getDinero() - vehiculoComprado.getPrecio());
-                            dineroMisiones.setText("Dinero: " + garaje.getDinero());
-                            new Alert(Alert.AlertType.INFORMATION, "¡Vehículo comprado con éxito!", ButtonType.OK).showAndWait();
-                            actualizarListaVehiculosEnGaraje(vehiculos);
+                            if (garaje.getDinero() >= vehiculoComprado.getPrecio()) {
+                                Vehiculo vehiculoParaGaraje;
+                                if (vehiculoComprado instanceof Auto) {
+                                    vehiculoParaGaraje = new Auto(
+                                            vehiculoComprado.getNombre(),
+                                            vehiculoComprado.getPrecio(),
+                                            vehiculoComprado.getCapacidadNafta()
+                                    );
+                                } else if (vehiculoComprado instanceof Moto) {
+                                    Moto motoDelConcesionario = (Moto) vehiculoComprado;
+                                    vehiculoParaGaraje = new Moto(
+                                            motoDelConcesionario.getNombre(),
+                                            motoDelConcesionario.getPrecio(),
+                                            motoDelConcesionario.getCapacidadNafta(),
+                                            motoDelConcesionario.getCantRuedas()
+                                    );
+                                } else if (vehiculoComprado instanceof Exotico) {
+                                    Exotico exoticoDelConcesionario = (Exotico) vehiculoComprado;
+                                    vehiculoParaGaraje = new Exotico(
+                                            exoticoDelConcesionario.getNombre(),
+                                            exoticoDelConcesionario.getPrecio(),
+                                            exoticoDelConcesionario.getCapacidadNafta(),
+                                            exoticoDelConcesionario.getCantRuedas()
+                                    );
+                                } else {
+
+                                    vehiculoParaGaraje = new Auto(
+                                            vehiculoComprado.getNombre(),
+                                            vehiculoComprado.getPrecio(),
+                                            vehiculoComprado.getCapacidadNafta()
+                                    );
+                                }
+                                garaje.agregarVehiculo(vehiculoParaGaraje);
+
+                                garaje.setDinero(garaje.getDinero() - vehiculoComprado.getPrecio());
+                                dineroMisiones.setText("Dinero: " + garaje.getDinero());
+                                vehiculoSeleccionado = vehiculoComprado;
+                                new Alert(Alert.AlertType.INFORMATION, "¡Vehículo comprado con éxito!", ButtonType.OK).showAndWait();
+                                actualizarListaVehiculosEnGaraje(vehiculos);
+
+                            } else {
+                                new Alert(Alert.AlertType.WARNING,
+                                        "No tenés dinero suficiente para comprar este vehículo.\n" +
+                                                "Precio: $" + vehiculoComprado.getPrecio() + "\n" +
+                                                "Dinero disponible: $" + garaje.getDinero(),
+                                        ButtonType.OK).showAndWait();
+                            }
                         } else {
-                            new Alert(Alert.AlertType.ERROR, "No se pudo comprar el vehículo. Verifica que el nombre sea correcto y que tengas suficiente dinero.", ButtonType.OK).showAndWait();
+                            new Alert(Alert.AlertType.ERROR,
+                                    "No se encontró un vehículo con ese nombre.",
+                                    ButtonType.OK).showAndWait();
                         }
                     }
                 });
@@ -548,7 +607,7 @@ public class Main extends Application {
             int recompensaDinero;
             int recompensaCreditos;
 
-            switch (dificultad){
+            switch (dificultad) {
                 case "FACIL":
                     mapa = new Mapa("mapa.txt");
                     tiempoLimite = 1000;
@@ -570,30 +629,24 @@ public class Main extends Application {
                 default:
                     throw new IllegalArgumentException("Dificultad no valida");
             }
-
             Vehiculo vehiculo = vehiculoSeleccionado;
-
             boolean permitido = true;
-
-            if (dificultad.equals("DIFICIL")) {
-                if (!(vehiculo instanceof Moto)) {
-                    new Alert(Alert.AlertType.ERROR,
-                            "En dificultad DIFÍCIL solo se puede jugar con MOTO",
-                            ButtonType.OK).showAndWait();
-                    abrirGaraje(stage);
-                    permitido = false;
-                }
+            if (dificultad.equals("DIFICIL") && !(vehiculo instanceof Moto)) {
+                new Alert(Alert.AlertType.ERROR,
+                        "En dificultad DIFÍCIL solo se puede jugar con MOTO",
+                        ButtonType.OK).showAndWait();
+                abrirGaraje(stage);
+                permitido = false;
             }
 
             if (permitido) {
                 vehiculo.cargarNaftaCompleta();
-
                 RelojJuego reloj = new RelojJuego(tiempoLimite);
-
                 MapaFX mapaFX = new MapaFX(mapa);
-
-                Label etiquetaDia = new Label("Dia: " + dia);
+                Label etiquetaDia = new Label("Día: " + dia);
+                etiquetaDia.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
                 Label creditosMisiones = new Label("Créditos: $" + garaje.getCreditos());
+                creditosMisiones.setStyle("-fx-text-fill: white;");
                 JugadorFX jugador = new JugadorFX(
                         mapa,
                         vehiculo,
@@ -604,38 +657,34 @@ public class Main extends Application {
                         recompensaCreditos,
                         () -> abrirGaraje(stage),
                         () -> abrirMenu(stage),
-                        (gano) -> {
-                            System.out.println("¿Ganó la misión? " + gano);
-                            finalizarMision(stage, dineroMisiones, creditosMisiones, etiquetaDia, gano, recompensaDinero, recompensaCreditos);
+                        new JugadorFX.MiConsumer<Boolean>() {
+                            @Override
+                            public void accept(Boolean gano) {
+                                finalizarMision(stage, dineroMisiones, creditosMisiones, etiquetaDia, gano, recompensaDinero, recompensaCreditos);
+                            }
                         }
                 );
 
-
-                Pane mapaPane = new Pane();
-                mapaPane.getChildren().addAll(mapaFX, jugador);
-
-                VBox hud = new VBox(20);
-                hud.setPrefWidth(150);
-                hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
-
+                jugador.getLabelNafta().setStyle("-fx-text-fill: white;");
+                jugador.getLabelTiempo().setStyle("-fx-text-fill: white;");
+                StackPane mapaStack = new StackPane();
+                mapaStack.getChildren().addAll(mapaFX, jugador);
+                mapaFX.prefWidthProperty().bind(mapaStack.widthProperty());
+                mapaFX.prefHeightProperty().bind(mapaStack.heightProperty());
                 Button btnSalir = new Button("Salir");
                 btnSalir.setOnAction(e -> abrirGaraje(stage));
-                hud.getChildren().addAll(
-                        etiquetaDia,
-                        jugador.getLabelNafta(),
-                        jugador.getLabelTiempo(),
-                        btnSalir
-                );
-
+                VBox hud = new VBox(10);
+                hud.setPrefWidth(220);
+                hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
+                hud.getChildren().addAll(etiquetaDia, jugador.getLabelNafta(), jugador.getLabelTiempo(), creditosMisiones, btnSalir);
                 HBox root = new HBox();
-                root.getChildren().addAll(mapaPane, hud);
-
+                root.getChildren().addAll(mapaStack, hud);
+                HBox.setHgrow(mapaStack, Priority.ALWAYS);
+                mapaStack.prefHeightProperty().bind(root.heightProperty());
                 Scene escena = new Scene(root, 1000, 600);
                 stage.setScene(escena);
 
-
                 jugador.requestFocus();
-
             }
 
         } catch (IOException e) {
@@ -663,8 +712,6 @@ public class Main extends Application {
             int penalizacion = recompensaCreditos / 2;
             creditos -= penalizacion;
         }
-
-        // mantenimiento diario
         int costoMantenimiento = garaje.obtenerCostoMantenimiento();
         creditos -= costoMantenimiento;
 
@@ -672,10 +719,7 @@ public class Main extends Application {
 
         garaje.setDinero(dinero);
         garaje.setCreditos(creditos);
-
         dineroMision = dinero;
-
-        // actualizar labels
         dineroMisiones.setText("Dinero: " + dinero);
         creditosMisiones.setText("Créditos: " + creditos);
 

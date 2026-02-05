@@ -12,7 +12,7 @@ public class Exotico extends Vehiculo {
     public Exotico(String nombre, int precio, int capacidadNafta, int cantRuedas) {
         super(nombre, precio, capacidadNafta);
         this.tipo = TipoVehiculo.EXOTICO;
-        this.cantRuedas = cantRuedas; // variable
+        this.cantRuedas = cantRuedas;
     }
 
     /**
