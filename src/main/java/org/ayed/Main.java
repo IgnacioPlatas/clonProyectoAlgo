@@ -714,10 +714,28 @@ public class Main extends Application {
                 mapaFX.prefHeightProperty().bind(mapaStack.heightProperty());
                 Button btnSalir = new Button("Salir");
                 btnSalir.setOnAction(e -> abrirGaraje(stage));
+                Button btnCargarNafta = new Button("⛽ Cargar nafta");
+
+                btnCargarNafta.setOnAction(e -> {
+                    if (vehiculo.getNivelNafta() == vehiculo.getCapacidadNafta()) {
+                        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+                        alerta.setTitle("Tanque lleno");
+                        alerta.setHeaderText(null);
+                        alerta.setContentText("⛽ El tanque ya está lleno, no podés cargar más nafta.");
+                        alerta.showAndWait();
+                    } else {
+                        vehiculo.cargarNafta(5);
+
+                        jugador.getLabelNafta().setText(
+                                "⛽ Nafta: " + vehiculo.getNivelNafta() + "/" + vehiculo.getCapacidadNafta()
+                        );
+                    }
+                    jugador.requestFocus();
+                });
                 VBox hud = new VBox(10);
                 hud.setPrefWidth(220);
                 hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
-                hud.getChildren().addAll(etiquetaDia, jugador.getLabelNafta(), jugador.getLabelTiempo(), creditosMisiones, btnSalir);
+                hud.getChildren().addAll(etiquetaDia, jugador.getLabelNafta(), jugador.getLabelTiempo(), creditosMisiones, btnCargarNafta,btnSalir);
                 HBox root = new HBox();
                 root.getChildren().addAll(mapaStack, hud);
                 HBox.setHgrow(mapaStack, Priority.ALWAYS);
