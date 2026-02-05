@@ -52,8 +52,8 @@ public class MapaFX extends Pane {
      * @param ruta Lista de coordenadas que representa la ruta a mostrar sobre el mapa.
      */
     public void mostrarRuta(Lista<Coordenada> ruta) {
-        getChildren().clear(); // borrar todo
-        dibujar();             // volver a dibujar el mapa base
+        getChildren().clear();
+        dibujar();
 
         if (ruta != null) {
             for (int i = 0; i < ruta.tamanio(); i++) {
