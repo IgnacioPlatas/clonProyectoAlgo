@@ -9,8 +9,8 @@ import javafx.scene.control.Alert;
 import javafx.application.Platform;
 import javafx.scene.layout.VBox;
 import org.ayed.tda.lista.Lista;
+import javafx.scene.control.Button;
 
-import java.awt.*;
 
 
 public class JugadorFX extends Pane {
@@ -114,15 +114,16 @@ public class JugadorFX extends Pane {
     private VBox crearHUD() {
         labelNafta = new Label();
         labelTiempo = new Label();
-
         labelNafta.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
         labelTiempo.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
-
-        VBox indicadores = new VBox(10); // 10 px entre labels
+        Button btnCargarNafta = new Button("⛽ Cargar nafta");
+        btnCargarNafta.setOnAction(e -> {
+            vehiculo.cargarNafta(5);
+        });
+        VBox indicadores = new VBox(10);
         indicadores.setPadding(new Insets(20));
         indicadores.setAlignment(Pos.TOP_CENTER);
-        indicadores.getChildren().addAll(labelNafta, labelTiempo);
-
+        indicadores.getChildren().addAll(labelNafta, labelTiempo, btnCargarNafta);
         actualizarHUD();
         return indicadores;
     }
