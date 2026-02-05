@@ -818,7 +818,7 @@ public class Main extends Application {
                 writer.newLine();
                 writer.write("Dia = " + dia);
                 writer.newLine();
-                writer.write("DineroMision =" + dineroMision);
+                writer.write("Dinero =" + garaje.getDinero());
                 writer.newLine();
                 writer.write("Espacios =" + garaje.getEspacios());
                 writer.newLine();
@@ -868,8 +868,8 @@ public class Main extends Application {
                                     dia = Integer.parseInt(partes[1].trim());
                                     break;
 
-                                case "DineroMision":
-                                    dineroMision = Integer.parseInt(partes[1].trim());
+                                case "Dinero":
+                                    garaje.setDinero(Integer.parseInt(partes[1].trim()));
                                     break;
 
                                 case "Espacios":
@@ -925,8 +925,6 @@ public class Main extends Application {
                             new Alert(Alert.AlertType.ERROR, "Formato incorrecto en la línea del archivo de partida", ButtonType.OK).showAndWait();
                         }
                     }
-
-                    garaje.setDinero(dineroMision);
 
                     abrirGaraje(stage);
 
