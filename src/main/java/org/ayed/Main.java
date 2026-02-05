@@ -723,15 +723,24 @@ public class Main extends Application {
                         alerta.setHeaderText(null);
                         alerta.setContentText("⛽ El tanque ya está lleno, no podés cargar más nafta.");
                         alerta.showAndWait();
-                    } else {
-                        vehiculo.cargarNafta(5);
+                    } else if (garaje.getCreditos() <= 0) {
+                        Alert alerta = new Alert(Alert.AlertType.WARNING);
+                        alerta.setTitle("Sin créditos");
+                        alerta.setHeaderText(null);
+                        alerta.setContentText("💸 No tenés créditos para cargar nafta.");
+                        alerta.showAndWait();
 
+                    } else {
+                        int costo = vehiculo.cargarNafta(5);
+                        garaje.setCreditos(garaje.getCreditos() - costo);
                         jugador.getLabelNafta().setText(
                                 "⛽ Nafta: " + vehiculo.getNivelNafta() + "/" + vehiculo.getCapacidadNafta()
                         );
+                        creditosMisiones.setText("Créditos: $" + garaje.getCreditos());
                     }
                     jugador.requestFocus();
                 });
+
                 VBox hud = new VBox(10);
                 hud.setPrefWidth(220);
                 hud.setStyle("-fx-background-color: #333333; -fx-padding: 10;");
