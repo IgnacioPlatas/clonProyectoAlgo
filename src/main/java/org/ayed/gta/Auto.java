@@ -26,6 +26,6 @@ public class Auto extends Vehiculo {
     }
     @Override
     public String getIcono() {
-        return "🚗";
+        return "🏎️";
     }
 }
