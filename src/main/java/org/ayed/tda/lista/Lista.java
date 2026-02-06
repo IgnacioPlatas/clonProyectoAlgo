@@ -258,10 +258,7 @@ public class Lista<T> {
      * @return true si la lista está vacía.
      */
     public boolean vacio() {
-        if(cantidadDatos == 0)
-            return true;
-        else
-            return false;
+        return cantidadDatos == 0;
     }
 
     /**

@@ -51,21 +51,21 @@ public class ColaPrioridad<T> {
      */
     private void heapificarHaciaArriba() {
         int hijo = datos.tamanio() - 1;
-        while (hijo > 0) {
-            int padre = (hijo - 1) / 2; // Indice del padre
+        boolean seguir = true;
+
+        while (hijo > 0 && seguir) {
+            int padre = (hijo - 1) / 2;
             T datoHijo = datos.dato(hijo);
             T datoPadre = datos.dato(padre);
 
-            // Si el hijo es mayor que el padre, intercambia
             if (comparador.comparar(datoHijo, datoPadre) > 0) {
                 intercambiar(hijo, padre);
-                hijo = padre; // Sube al padre
+                hijo = padre;
             } else {
-                break; // Ya esta ordenado
+                seguir = false;
             }
         }
     }
-
     /**
      * Reordena el Heap para mantener el invariante.
      * Desplaza datos hacia abajo, comparando el dato actual
@@ -73,30 +73,30 @@ public class ColaPrioridad<T> {
      * invariante. Inicia en el primer dato del vector.
      */
     private void heapificarHaciaAbajo() {
-        int padre = 0; // Empieza desde la raíz
+        int padre = 0;
         int tamaño = datos.tamanio();
+        boolean seguir = true;
 
-        while (true) {
+        while (seguir) {
             int hijoIzquierdo = 2 * padre + 1;
             int hijoDerecho = 2 * padre + 2;
             int hijoMayor = padre;
-
-            // Busca el hijo izquierdo mayor a el padre
-            if (hijoIzquierdo < tamaño && comparador.comparar(datos.dato(hijoIzquierdo), datos.dato(hijoMayor)) > 0) {
+            if (hijoIzquierdo < tamaño &&
+                    comparador.comparar(datos.dato(hijoIzquierdo), datos.dato(hijoMayor)) > 0) {
                 hijoMayor = hijoIzquierdo;
             }
 
-            // Busca el hijo derecho mayor a el padre
-            if (hijoDerecho < tamaño && comparador.comparar(datos.dato(hijoDerecho), datos.dato(hijoMayor)) > 0) {
+            if (hijoDerecho < tamaño &&
+                    comparador.comparar(datos.dato(hijoDerecho), datos.dato(hijoMayor)) > 0) {
                 hijoMayor = hijoDerecho;
             }
 
-            if (hijoMayor == padre) {
-                break; // Ya esta ordenado
+            if (hijoMayor != padre) {
+                intercambiar(padre, hijoMayor);
+                padre = hijoMayor;
+            } else {
+                seguir = false;
             }
-
-            intercambiar(padre, hijoMayor);
-            padre = hijoMayor; // Baja al hijo
         }
     }
     
@@ -117,7 +117,7 @@ public class ColaPrioridad<T> {
      */
     public void agregar(T dato) {
         datos.agregar(dato);
-        heapificarHaciaArriba(); // Reordena hacia arriba
+        heapificarHaciaArriba();
     }
 
     /**
@@ -131,14 +131,11 @@ public class ColaPrioridad<T> {
         if (vacio()) {
             throw new ExcepcionColaPrioridad("La cola está vacía.");
         }
-
         T raiz = datos.dato(0);
         T ultimo = datos.dato(datos.tamanio() - 1);
-
-        // Mueve el último dato a la raíz
         datos.modificarDato(ultimo, 0);
-        datos.eliminar(datos.tamanio() - 1); // Elimina el último dato
-        heapificarHaciaAbajo(); // Reordena hacia abajo desde la raíz
+        datos.eliminar(datos.tamanio() - 1);
+        heapificarHaciaAbajo();
         return raiz;
     }
 
@@ -152,7 +149,7 @@ public class ColaPrioridad<T> {
         if (vacio()) {
             throw new ExcepcionColaPrioridad("La cola está vacía.");
         }
-        return datos.dato(0); // Retorna el dato en la raíz
+        return datos.dato(0);
     }
 
     /**

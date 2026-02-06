@@ -6,13 +6,14 @@ import org.ayed.tda.lista.Cola;
 
 public class Garaje {
 
-    private static final int COSTO_POR_ESPACIO = 50;
+    public static final int COSTO_POR_ESPACIO = 50;
     private static final int COSTO_POR_LITRO = 1;
 
     private Lista<Vehiculo> vehiculos;
     private Cola<Vehiculo> espera;
     private int creditos;
     private int capacidadMaxima;
+    private int dinero;
 
     /**
      * Constructor de garaje con capacidad inicial de 5 vehículos y 0 créditos.
@@ -22,6 +23,7 @@ public class Garaje {
         this.creditos = 0;
         this.vehiculos = new Lista<>();
         this.espera = new Cola<>();
+
     }
 
     /**
@@ -37,7 +39,7 @@ public class Garaje {
         if (vehiculos.tamanio() < capacidadMaxima) {
             vehiculos.agregar(vehiculo);
         } else {
-            // Garaje lleno -> va a la zona de espera
+
             espera.agregar(vehiculo);
         }
     }
@@ -59,7 +61,6 @@ public class Garaje {
             throw new ExcepcionGaraje("No existe un vehículo con el nombre: " + nombre);
         }
     }
-
 
     /**
      * Agrega créditos al garaje.
@@ -87,13 +88,10 @@ public class Garaje {
             throw new ExcepcionGaraje("Créditos insuficientes. Requiere: " + costo + ", disponibles: " + creditos);
         }
         creditos -= costo;
-        capacidadMaxima += espacios;
+        setEspacios(capacidadMaxima + espacios);
 
 
-        while (vehiculos.tamanio() < capacidadMaxima && !espera.vacio()) {
-            Vehiculo siguiente = espera.eliminar();
-            vehiculos.agregar(siguiente);
-        }
+        moverVehiculosDeEsperaAlGaraje();
     }
 
     /**
@@ -222,9 +220,36 @@ public class Garaje {
         this.creditos = creditos;
     }
 
+    public Cola<Vehiculo> getZonaEspera() { return espera; }
+
+    public void moverVehiculosDeEsperaAlGaraje() {
+        while (vehiculos.tamanio() < capacidadMaxima && !espera.vacio()) {
+            Vehiculo siguiente = espera.eliminar();
+            vehiculos.agregar(siguiente);
+        }
+    }
+
+    public int getEspacios(){
+        return capacidadMaxima;
+    }
+    public void setEspacios(int espacios){
+        if (espacios < 0){
+            throw new ExcepcionGaraje("El numero de espacios no puede ser negativo");
+        }
+        this.capacidadMaxima = espacios;
+    }
+
+
     public int ocupados() { return vehiculos.tamanio(); }
-    public int enEspera() { return espera.tamanio(); }
+    public int vehiculosEnEspera() { return espera.tamanio(); }
     public boolean hayLugar() { return vehiculos.tamanio() < capacidadMaxima; }
+
+    public int getDinero() {
+    return this.dinero;
 }
 
+    public void setDinero(int dinero) {
+    this.dinero = dinero;
+}
+}
 

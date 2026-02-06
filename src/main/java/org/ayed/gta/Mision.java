@@ -12,10 +12,10 @@ public class Mision {
     }
 
     private Dificultad dificultad;
-    private int tiempoLimite; // en segundos
+    private int tiempoLimite;
     private int recompensaDinero;
     private int recompensaCreditos;
-    private TipoVehiculo tipoVehiculoRestringido; // solo para difícil
+    private TipoVehiculo tipoVehiculoRestringido;
     private Vehiculo vehiculoAsignado;
     private Coordenada inicio;
     private Coordenada destino;
@@ -51,7 +51,6 @@ public class Mision {
                 break;
         }
 
-        // Generar coordenadas de inicio y destino
         inicio = generarCoordenadaValida(mapa);
         do {
             destino = generarCoordenadaValida(mapa);
@@ -63,12 +62,17 @@ public class Mision {
      * Puede ser AUTO o MOTO, EXOTICO no se puede asignar directamente.
      */
     private TipoVehiculo generarTipoAleatorio() {
+        TipoVehiculo tipo;
+
         if (Math.random() < 0.5) {
-            return TipoVehiculo.AUTO;
+            tipo = TipoVehiculo.AUTO;
         } else {
-            return TipoVehiculo.MOTO;
+            tipo = TipoVehiculo.MOTO;
         }
+
+        return tipo;
     }
+
 
     /**
      * Devuelve una coordenada aleatoria transitable dentro del mapa.

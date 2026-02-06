@@ -56,7 +56,7 @@ class Nodo<T> {
 
     /**
      * Estable al siguiente como el nodo pasado por parametro
-     * @param sigiente
+     * @param siguiente
      */
     public void setSig(Nodo<T> siguiente){
     	this.siguiente = siguiente;

@@ -15,12 +15,8 @@ public class ManejoArchivo {
     public static void guardarGaraje(Garaje garaje) {
         try (FileWriter fw = new FileWriter("datosVehiculo.csv", false);
              BufferedWriter bw = new BufferedWriter(fw)) {
-
-            // Guardar capacidad máxima y créditos en la primera línea, con formato: CAPACIDAD_MÁXIMA, CRÉDITOS,
             bw.write(garaje.getCapacidadMaxima() + "," + garaje.getCreditos());
             bw.newLine();
-
-            // Guardar cada vehículo en una línea, con formato: NOMBRE, PRECIO, TIPO, CANTIDAD_RUEDAS, CAPACIDAD_GASOLINA
             for (int i = 0; i < garaje.getVehiculos().tamanio(); i++) {
                 Vehiculo v = garaje.getVehiculos().dato(i);
                 String fila = v.getNombre() + "," + v.getPrecio() + "," + v.getTipo() + "," + v.getCantRuedas() + "," + v.getCapacidadNafta();
@@ -40,47 +36,49 @@ public class ManejoArchivo {
      */
     public static Garaje cargarGaraje() {
         Garaje garaje = new Garaje();
-
         try (BufferedReader br = new BufferedReader(new FileReader("datosVehiculo.csv"))) {
-
             String linea = br.readLine();
-            if (linea == null) return garaje;
+            if (linea != null) {
 
-            String[] cabecera = linea.split(",");
-            garaje.setCapacidadMaxima(Integer.parseInt(cabecera[0]));
-            garaje.setCreditos(Integer.parseInt(cabecera[1]));
+                String[] cabecera = linea.split(",");
+                garaje.setCapacidadMaxima(Integer.parseInt(cabecera[0]));
+                garaje.setCreditos(Integer.parseInt(cabecera[1]));
 
-            while ((linea = br.readLine()) != null) {
-                String[] datos = linea.split(",");
-                if (datos.length != 5) continue;
+                while ((linea = br.readLine()) != null) {
+                    String[] datos = linea.split(",");
 
-                String nombre = datos[0];
-                int precio = Integer.parseInt(datos[1]);
-                String tipo = datos[2];
-                int cantRuedas = Integer.parseInt(datos[3]);
-                int capacidadNafta = Integer.parseInt(datos[4]);
+                    if (datos.length == 5) {
 
-                Vehiculo v = null;
+                        String nombre = datos[0];
+                        int precio = Integer.parseInt(datos[1]);
+                        String tipo = datos[2];
+                        int cantRuedas = Integer.parseInt(datos[3]);
+                        int capacidadNafta = Integer.parseInt(datos[4]);
 
-                switch (tipo) {
-                    case "Auto":
-                        v = new Auto(nombre, precio, capacidadNafta);
-                        break;
+                        Vehiculo v = null;
 
-                    case "Moto":
-                        v = new Moto(nombre, precio, capacidadNafta);
-                        break;
+                        switch (tipo) {
+                            case "Auto":
+                                v = new Auto(nombre, precio, capacidadNafta);
+                                break;
 
-                    case "Exotico":
-                        v = new Exotico(nombre, precio, capacidadNafta, cantRuedas);
-                        break;
+                            case "Moto":
+                                v = new Moto(nombre, precio, capacidadNafta, cantRuedas);
+                                break;
 
-                    default:
-                        System.out.println("Tipo desconocido: " + tipo);
-                }
+                            case "Exotico":
+                                v = new Exotico(nombre, precio, capacidadNafta, cantRuedas);
+                                break;
 
-                if (v != null) {
-                    garaje.agregarVehiculo(v);
+                            default:
+                                System.out.println("Tipo desconocido: " + tipo);
+                        }
+
+                        if (v != null) {
+                            garaje.agregarVehiculo(v);
+                        }
+
+                    }
                 }
             }
 

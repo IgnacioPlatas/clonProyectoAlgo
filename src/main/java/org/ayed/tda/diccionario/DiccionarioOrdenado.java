@@ -111,11 +111,9 @@ public class DiccionarioOrdenado<C, V> {
 
         Nodo<C, V> nodoActual = raiz;
         Nodo<C, V> nodoPadre = null;
-
         while (nodoActual != null) {
             int comparacion = comparador.comparar(clave, nodoActual.clave);
             if (comparacion == 0) {
-                // Clave ya existe, reemplaza valor.
                 V valorAnterior = nodoActual.valor;
                 nodoActual.valor = valor;
                 return valorAnterior;
@@ -128,10 +126,8 @@ public class DiccionarioOrdenado<C, V> {
             }
         }
 
-        // Crea nuevo nodo
         Nodo<C, V> nuevoNodo = new Nodo<>(clave, valor, nodoPadre);
         if (nodoPadre == null) {
-            // Arbol vacio, nuevo nodo es la raiz
             raiz = nuevoNodo;
         } else if (comparador.comparar(clave, nodoPadre.clave) < 0) {
             nodoPadre.hijoIzquierdo = nuevoNodo;
@@ -158,20 +154,21 @@ public class DiccionarioOrdenado<C, V> {
         if (clave == null) {
             throw new ExcepcionDiccionario("La clave no puede ser nula.");
         }
-
+        V valorEliminado = null;
         Nodo<C, V> nodoActual = raiz;
+        boolean encontrado = false;
 
-        while (nodoActual != null) {
+        while (nodoActual != null && !encontrado) {
             int comparacion = comparador.comparar(clave, nodoActual.clave);
 
             if (comparacion == 0) {
-                V valorEliminado = nodoActual.valor;
+                valorEliminado = nodoActual.valor;
+                encontrado = true;
 
                 // Caso 1: sin hijos
                 if (nodoActual.hijoIzquierdo == null && nodoActual.hijoDerecho == null) {
                     reemplazarEnPadre(nodoActual, null);
                 }
-
                 // Caso 2: un solo hijo
                 else if (nodoActual.hijoIzquierdo == null || nodoActual.hijoDerecho == null) {
                     Nodo<C, V> hijoUnico = (nodoActual.hijoIzquierdo != null)
@@ -179,32 +176,21 @@ public class DiccionarioOrdenado<C, V> {
                             : nodoActual.hijoDerecho;
                     reemplazarEnPadre(nodoActual, hijoUnico);
                 }
-
                 // Caso 3: dos hijos
                 else {
                     Nodo<C, V> sucesor = obtenerSucesorInmediato(nodoActual.hijoDerecho);
-
-                    // Guarda clave y valor del sucesor
                     nodoActual.clave = sucesor.clave;
                     nodoActual.valor = sucesor.valor;
-
-                    // Elimina el sucesor (tiene 0 o 1 hijo)
                     eliminarNodoCon0o1Hijo(sucesor);
                 }
 
                 cantidadDatos--;
-                return valorEliminado;
-            }
-
-            // Avanza a izquierda o derecha
-            if (comparacion < 0) {
-                nodoActual = nodoActual.hijoIzquierdo;
             } else {
-                nodoActual = nodoActual.hijoDerecho;
+                nodoActual = (comparacion < 0) ? nodoActual.hijoIzquierdo : nodoActual.hijoDerecho;
             }
         }
 
-        return null; // Clave no encontrada
+        return valorEliminado;
     }
 
     private void reemplazarEnPadre(Nodo<C, V> nodo, Nodo<C, V> nuevoHijo) {
@@ -238,19 +224,23 @@ public class DiccionarioOrdenado<C, V> {
         if (clave == null) {
             throw new ExcepcionDiccionario("La clave no puede ser nula.");
         }
-
+        V valorEncontrado = null;
         Nodo<C, V> nodoActual = raiz;
-        while (nodoActual != null) {
+        boolean encontrado = false;
+
+        while (nodoActual != null && !encontrado) {
             int comparacion = comparador.comparar(clave, nodoActual.clave);
             if (comparacion == 0) {
-                return nodoActual.valor; // Clave encontrada
+                valorEncontrado = nodoActual.valor;
+                encontrado = true;
             } else if (comparacion < 0) {
-                nodoActual = nodoActual.hijoIzquierdo; // Busca en el subarbol izquierdo
+                nodoActual = nodoActual.hijoIzquierdo;
             } else {
-                nodoActual = nodoActual.hijoDerecho; // Busca en el subarbol derecho
+                nodoActual = nodoActual.hijoDerecho;
             }
         }
-        return null; // Clave no encontrada
+
+        return valorEncontrado;
     }
 
     /**
@@ -345,7 +335,6 @@ public class DiccionarioOrdenado<C, V> {
             Nodo<C, V> nodoActual = cola.eliminar();
             recorrido.agregar(new Tupla<>(nodoActual.clave, nodoActual.valor));
 
-            // Agrega los hijos a la cola si existen
             if (nodoActual.hijoIzquierdo != null) {
                 cola.agregar(nodoActual.hijoIzquierdo);
             }

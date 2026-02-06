@@ -2,6 +2,7 @@ package org.ayed.gta;
 
 public abstract class Vehiculo {
     protected String nombre;
+    protected String marca;
     protected TipoVehiculo tipo;
     protected int precio;
     protected int cantRuedas;
@@ -22,7 +23,12 @@ public abstract class Vehiculo {
         this.nombre = nombre;
         this.precio = precio;
         this.capacidadNafta = capacidadNafta;
+        this.marca = nombre.split(" ")[0];
 
+    }
+
+    public String getMarca(){
+        return marca;
     }
 
     /**
@@ -104,6 +110,9 @@ public abstract class Vehiculo {
      * @return nivelNafta el nivel de nafta.
      */
     public int getNivelNafta() { return nivelNafta;}
+
+    public int getNafta(){ return nivelNafta;}
+
     /**
      * Calcula el costo de mantenimiento diario de cada vehículo.
      */
@@ -131,7 +140,7 @@ public abstract class Vehiculo {
             }
 
             nivelNafta += litrosCargados;
-            costo = litrosCargados; // $1 por litro
+            costo = litrosCargados;
         }
 
         return costo;
@@ -165,6 +174,10 @@ public abstract class Vehiculo {
      */
     public void sumarKilometro() {
         kilometraje ++;
+    }
+
+    public String getIcono() {
+        return "🚗";
     }
 
     /**

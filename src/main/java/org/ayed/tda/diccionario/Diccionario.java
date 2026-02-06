@@ -33,11 +33,14 @@ public class Diccionario<C, V> {
      * @return el hash.
      */
     private int hashear(C clave) {
+        int resultado;
         if (clave == null) {
-            return 0;
+            resultado = 0;
+        } else {
+            int hash = clave.hashCode();
+            resultado = hash ^ (hash >>> 16);
         }
-        int hash = clave.hashCode();
-        return hash ^ hash >>> 16;
+        return resultado;
     }
 
     /**

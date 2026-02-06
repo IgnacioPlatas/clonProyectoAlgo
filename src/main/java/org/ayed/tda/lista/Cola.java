@@ -84,7 +84,7 @@ public class Cola<T> {
             throw new ExcepcionLista("La Cola no puede estar vacia");
         }
 
-        if (actual == null || actual == ultimo) { // Si la referencia de actual es nula o esta en el ultimo nodo, se reinicia
+        if (actual == null || actual == ultimo) {
             actual = primero;
         }
         else{

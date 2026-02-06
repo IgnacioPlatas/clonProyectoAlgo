@@ -23,6 +23,7 @@ public class Mapa {
      */
     public Mapa(String ruta) throws IOException{
         cargarMapa(ruta);
+        generarElementosAleatorios();
         construirGrafo();
     }
 
@@ -136,7 +137,7 @@ public class Mapa {
      * @return true si es transitable, false si es un obstáculo
      */
     private boolean esTransitable(char c){
-        return c == 'B' || c == 'R' || c == 'A' || c == 'V' || c == 'M';
+        return c == 'C' || c == 'T' || c == 'R' || c == 'S' || c == 'D';
     }
 
     /**
@@ -176,6 +177,88 @@ public class Mapa {
      */
     public char[][] getGrid(){
         return grid;
+    }
+
+    public int getFilas() {
+        return filas;
+    }
+
+    public int getColumnas() {
+        return columnas;
+    }
+
+    private void generarElementosAleatorios() {
+        int cant = 0;
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                if (grid[i][j] == 'C') {
+                    cant++;
+                }
+            }
+        }
+
+        Coordenada[] libres = new Coordenada[cant];
+        int k = 0;
+
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                if (grid[i][j] == 'C') {
+                    libres[k] = new Coordenada(i, j);
+                    k++;
+                }
+            }
+        }
+
+
+        int iSalida = (int)(Math.random() * cant);
+
+        int iDestino;
+        do {
+            iDestino = (int)(Math.random() * cant);
+        } while (iDestino == iSalida);
+
+        int iRecompensa;
+        do {
+            iRecompensa = (int)(Math.random() * cant);
+        } while (iRecompensa == iSalida || iRecompensa == iDestino);
+
+        Coordenada salida = libres[iSalida];
+        Coordenada destino = libres[iDestino];
+        Coordenada recompensa = libres[iRecompensa];
+
+        grid[salida.getX()][salida.getY()] = 'S';
+        grid[destino.getX()][destino.getY()] = 'D';
+        grid[recompensa.getX()][recompensa.getY()] = 'R';
+
+
+        int cantidadTransito = cant / 6;
+
+        int puestos = 0;
+        while (puestos < cantidadTransito) {
+            int iT = (int)(Math.random() * cant);
+            Coordenada t = libres[iT];
+
+            int x = t.getX();
+            int y = t.getY();
+
+            if (grid[x][y] == 'C') {
+                grid[x][y] = 'T';
+                puestos++;
+            }
+        }
+    }
+    public char getCelda(int fila, int columna) {
+        if (fueraDeRango(fila, columna)) {
+            throw new IndexOutOfBoundsException("Celda fuera del mapa");
+        }
+        return grid[fila][columna];
+    }
+
+    public void setCelda(int fila, int columna, char valor) {
+        if (fueraDeRango(fila, columna)) {
+            throw new IndexOutOfBoundsException("Celda fuera del mapa");
+        }
+        grid[fila][columna] = valor;
     }
 
 }

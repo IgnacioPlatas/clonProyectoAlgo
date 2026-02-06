@@ -9,10 +9,10 @@ public class Moto extends Vehiculo {
      * @param capacidadNafta	Capacidad de nafta en litros.
      *
      */
-    public Moto(String nombre, int precio, int capacidadNafta) {
+    public Moto(String nombre, int precio, int capacidadNafta, int cantRuedas) {
         super(nombre, precio, capacidadNafta);
         this.tipo = TipoVehiculo.MOTO;
-        this.cantRuedas = 2;
+        this.cantRuedas = cantRuedas;
     }
     /**
      * Calcula el costo de mantenimiento diario del vehículo exótico
@@ -25,4 +25,9 @@ public class Moto extends Vehiculo {
         costo += (kilometraje / 500) * 10;
         return costo;
     }
+    @Override
+    public String getIcono() {
+        return "🏍️";
+    }
+
 }

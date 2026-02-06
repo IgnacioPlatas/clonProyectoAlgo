@@ -7,6 +7,7 @@ public class Menu {
     private Garaje garaje;
     private Scanner sc;
 
+
     public Menu(Garaje garaje) {
         this.garaje = garaje;
         this.sc = new Scanner(System.in);
@@ -97,7 +98,9 @@ public class Menu {
                 break;
 
             case "MOTO":
-                v = new Moto(nombre, precio, capacidadNafta);
+                System.out.print("Cantidad de ruedas: ");
+                int rueda = Integer.parseInt(sc.nextLine());
+                v = new Moto(nombre, precio, capacidadNafta, rueda);
                 break;
 
             case "EXOTICO":
