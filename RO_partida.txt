@@ -1,5 +1,0 @@
-Creditos =9750
-Dia = 1
-DineroMision =0
-Vehiculo =EXOTICO,Lambo,1000,50,0,0
-Vehiculo =MOTO,Yamaha,500,30,30,30

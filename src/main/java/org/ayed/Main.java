@@ -331,6 +331,7 @@ public class Main extends Application {
             String busquedaLower = busqueda.toLowerCase();
             Vector<Vehiculo> encontradosPorMarca = new Vector<>();
 
+
             for (int i = 0; i < concesionario.getVehiculos().tamanio(); i++){
                 Vehiculo v = concesionario.getVehiculos().dato(i);
                 String nombreVehiculo = v.getNombre().toLowerCase();
