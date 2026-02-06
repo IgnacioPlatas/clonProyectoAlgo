@@ -188,8 +188,6 @@ public class Mapa {
     }
 
     private void generarElementosAleatorios() {
-
-        // 1. Contar cuántas celdas 'C' hay
         int cant = 0;
         for (int i = 0; i < filas; i++) {
             for (int j = 0; j < columnas; j++) {
@@ -243,7 +241,7 @@ public class Mapa {
             int x = t.getX();
             int y = t.getY();
 
-            if (grid[x][y] == 'C') { // solo si sigue siendo calle
+            if (grid[x][y] == 'C') {
                 grid[x][y] = 'T';
                 puestos++;
             }

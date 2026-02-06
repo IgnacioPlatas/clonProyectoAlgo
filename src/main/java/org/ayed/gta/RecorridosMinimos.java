@@ -28,33 +28,37 @@ public class RecorridosMinimos {
      * @return lista con el camino desde inicio hasta fin, o null si no existe camino
      */
     public Lista<String> bfs(String inicio, String fin){
-        if (inicio == null || fin == null) return null;
+        Lista<String> resultado = null;
 
-        HashSet<String> visitados = new HashSet<>();
-        HashMap<String,String> padre = new HashMap<>();
-        Lista<String> cola = new Lista<>();
+        if (inicio != null && fin != null) {
 
-        cola.agregar(inicio);
-        visitados.add(inicio);
+            HashSet<String> visitados = new HashSet<>();
+            HashMap<String,String> padre = new HashMap<>();
+            Lista<String> cola = new Lista<>();
 
-        while (!cola.vacio()){
-            String actual = cola.dato(0);
-            cola.eliminar(0);
+            cola.agregar(inicio);
+            visitados.add(inicio);
 
-            if (actual.equals(fin)){
-                return reconstruirCamino(fin, padre);
-            }
+            while (!cola.vacio() && resultado == null) {
 
-            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()){
-                if (!visitados.contains(vecino)){
-                    visitados.add(vecino);
-                    padre.put(vecino, actual);
-                    cola.agregar(vecino);
+                String actual = cola.dato(0);
+                cola.eliminar(0);
+
+                if (actual.equals(fin)) {
+                    resultado = reconstruirCamino(fin, padre);
+                } else {
+                    for (String vecino : grafo.obtenerAdyacentes(actual).keySet()) {
+                        if (!visitados.contains(vecino)) {
+                            visitados.add(vecino);
+                            padre.put(vecino, actual);
+                            cola.agregar(vecino);
+                        }
+                    }
                 }
             }
         }
 
-        return null;
+        return resultado;
     }
 
     /**
@@ -67,47 +71,57 @@ public class RecorridosMinimos {
      */
     public Lista<String> dijkstra(String inicio, String fin) {
 
-        if (inicio == null || fin == null) return null;
+        Lista<String> resultado = null;
 
-        HashMap<String, Integer> dist = new HashMap<>();
-        HashMap<String, String> padre = new HashMap<>();
-        HashSet<String> visitados = new HashSet<>();
+        if (inicio != null && fin != null) {
 
-        for(String v : grafo.vertices()){
-            dist.put(v, Integer.MAX_VALUE);
-        }
+            HashMap<String, Integer> dist = new HashMap<>();
+            HashMap<String, String> padre = new HashMap<>();
+            HashSet<String> visitados = new HashSet<>();
 
-        dist.put(inicio, 0);
-        String actual = inicio;
-        while(actual != null){
-            if (actual.equals(fin)) {
-                return reconstruirCamino(fin, padre);
+            for (String v : grafo.vertices()) {
+                dist.put(v, Integer.MAX_VALUE);
             }
-            visitados.add(actual);
-            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()){
-                int peso = grafo.obtenerArista(actual, vecino);
-                if(dist.get(actual) != Integer.MAX_VALUE){
-                    int posible = dist.get(actual) + peso;
-                    if (posible < dist.get(vecino)){
-                        dist.put(vecino, posible);
-                        padre.put(vecino, actual);
+
+            dist.put(inicio, 0);
+            String actual = inicio;
+
+            while (actual != null && resultado == null) {
+
+                if (actual.equals(fin)) {
+                    resultado = reconstruirCamino(fin, padre);
+                } else {
+                    visitados.add(actual);
+
+                    for (String vecino : grafo.obtenerAdyacentes(actual).keySet()) {
+                        int peso = grafo.obtenerArista(actual, vecino);
+
+                        if (dist.get(actual) != Integer.MAX_VALUE) {
+                            int posible = dist.get(actual) + peso;
+                            if (posible < dist.get(vecino)) {
+                                dist.put(vecino, posible);
+                                padre.put(vecino, actual);
+                            }
+                        }
+                    }
+
+                    actual = null;
+                    int mejor = Integer.MAX_VALUE;
+
+                    for (String v : grafo.vertices()) {
+                        int dv = dist.get(v);
+                        if (!visitados.contains(v) && dv < mejor) {
+                            mejor = dv;
+                            actual = v;
+                        }
                     }
                 }
             }
-
-            actual = null;
-            int mejor = Integer.MAX_VALUE;
-            for (String v : grafo.vertices()){
-                int dv = dist.get(v);
-                if (!visitados.contains(v) && dv < mejor){
-                    mejor = dv;
-                    actual = v;
-                }
-            }
         }
 
-        return null;
+        return resultado;
     }
+
 
     /**
      * Implementación del algoritmo A* (A estrella), una búsqueda informada que
@@ -120,56 +134,60 @@ public class RecorridosMinimos {
      */
     public Lista<String> aStar(String inicio, String fin, Heuristica<String> h) {
 
-        if (inicio == null || fin == null) return null;
+        Lista<String> resultado = null;
 
-        HashSet<String> visitados = new HashSet<>();
-        HashMap<String,Integer> gScore = new HashMap<>();
-        HashMap<String,String> padre = new HashMap<>();
+        if (inicio != null && fin != null) {
 
-        for (String v : grafo.vertices()) {
-            gScore.put(v, Integer.MAX_VALUE);
-        }
-        gScore.put(inicio, 0);
+            HashSet<String> visitados = new HashSet<>();
+            HashMap<String,Integer> gScore = new HashMap<>();
+            HashMap<String,String> padre = new HashMap<>();
 
-        String actual = inicio;
-
-        while (actual != null) {
-
-            if (actual.equals(fin)) {
-                return reconstruirCamino(fin, padre);
+            for (String v : grafo.vertices()) {
+                gScore.put(v, Integer.MAX_VALUE);
             }
+            gScore.put(inicio, 0);
 
-            visitados.add(actual);
+            String actual = inicio;
 
-            for (String vecino : grafo.obtenerAdyacentes(actual).keySet()) {
-                if (!visitados.contains(vecino)) {
+            while (actual != null && resultado == null) {
 
-                    int peso = grafo.obtenerArista(actual, vecino);
-                    if (gScore.get(actual) != Integer.MAX_VALUE){
-                        int tentative = gScore.get(actual) + peso;
-                        if (tentative < gScore.get(vecino)) {
-                            gScore.put(vecino, tentative);
-                            padre.put(vecino, actual);
+                if (actual.equals(fin)) {
+                    resultado = reconstruirCamino(fin, padre);
+                } else {
+
+                    visitados.add(actual);
+
+                    for (String vecino : grafo.obtenerAdyacentes(actual).keySet()) {
+                        if (!visitados.contains(vecino)) {
+
+                            int peso = grafo.obtenerArista(actual, vecino);
+                            if (gScore.get(actual) != Integer.MAX_VALUE){
+                                int tentative = gScore.get(actual) + peso;
+                                if (tentative < gScore.get(vecino)) {
+                                    gScore.put(vecino, tentative);
+                                    padre.put(vecino, actual);
+                                }
+                            }
+                        }
+                    }
+
+                    actual = null;
+                    int mejorF = Integer.MAX_VALUE;
+
+                    for (String v : grafo.vertices()) {
+                        if (!visitados.contains(v)) {
+                            int f = gScore.get(v) + h.calcularPuntaje(v, fin);
+                            if (f < mejorF) {
+                                mejorF = f;
+                                actual = v;
+                            }
                         }
                     }
                 }
             }
-
-            actual = null;
-            int mejorF = Integer.MAX_VALUE;
-
-            for (String v : grafo.vertices()) {
-                if (!visitados.contains(v)) {
-                    int f = gScore.get(v) + h.calcularPuntaje(v, fin);
-                    if (f < mejorF) {
-                        mejorF = f;
-                        actual = v;
-                    }
-                }
-            }
         }
 
-        return null;
+        return resultado;
     }
 
     /**

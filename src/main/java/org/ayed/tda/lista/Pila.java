@@ -80,7 +80,7 @@ public class Pila<T> {
         if (cantidadDatos == 0) {
             throw new ExcepcionLista("La Pila no puede estar vacia");
         }
-        if (actual == null || actual.siguiente == null) { // Si la referencia de actual es nula o esta en el ultimo nodo, se reinicia
+        if (actual == null || actual.siguiente == null) {
             actual = ultimo;
         }
         else{

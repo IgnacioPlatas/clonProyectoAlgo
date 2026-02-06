@@ -223,10 +223,9 @@ public class Garaje {
     public Cola<Vehiculo> getZonaEspera() { return espera; }
 
     public void moverVehiculosDeEsperaAlGaraje() {
-        // Verificamos si hay vehículos en espera y los agregamos al garaje si hay espacio disponible
         while (vehiculos.tamanio() < capacidadMaxima && !espera.vacio()) {
-            Vehiculo siguiente = espera.eliminar();  // Sacamos un vehículo de la cola de espera
-            vehiculos.agregar(siguiente);  // Lo agregamos al garaje
+            Vehiculo siguiente = espera.eliminar();
+            vehiculos.agregar(siguiente);
         }
     }
 

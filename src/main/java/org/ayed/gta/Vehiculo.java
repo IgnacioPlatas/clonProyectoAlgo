@@ -140,7 +140,7 @@ public abstract class Vehiculo {
             }
 
             nivelNafta += litrosCargados;
-            costo = litrosCargados; // $1 por litro
+            costo = litrosCargados;
         }
 
         return costo;

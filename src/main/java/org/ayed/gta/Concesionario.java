@@ -98,6 +98,7 @@ public class Concesionario {
      * @return El vehículo comprado si la operación fue exitosa, o null si no se pudo comprar.
      */
     public Vehiculo comprarVehiculoPorNombre(String nombre, Garaje garaje, int dineroJugador){
+        Vehiculo resultado = null;
         Vehiculo encontrado = null;
         int indice = -1;
         int i = 0;
@@ -113,33 +114,31 @@ public class Concesionario {
 
         if (encontrado == null){
             System.out.println("No se encontró un vehiculo con ese nombre");
-            return null;
         }
-
-        if (encontrado.getTipo() == TipoVehiculo.EXOTICO){
+        else if (encontrado.getTipo() == TipoVehiculo.EXOTICO){
             System.out.println("Este vehiculo es exótico y solo se consigue si completas misiones");
-            return null;
         }
-
-        if (dineroJugador < encontrado.getPrecio()){
+        else if (dineroJugador < encontrado.getPrecio()){
             System.out.println("No tienes suficiente dinero para comprar el vehiculo");
-            return null;
+        }
+        else {
+            int dineroRestante = dineroJugador - encontrado.getPrecio();
+            garaje.setDinero(dineroRestante);
+
+            this.getVehiculos().eliminar(indice);
+
+            System.out.println("Compraste el vehículo: " + encontrado.getNombre());
+
+            if (garaje.vehiculosEnEspera() < garaje.getCapacidadMaxima()){
+                garaje.agregarVehiculo(encontrado);
+            } else {
+                garaje.getZonaEspera().agregar(encontrado);
+            }
+
+            resultado = encontrado;
         }
 
-        int dineroRestante = dineroJugador - encontrado.getPrecio();
-        garaje.setDinero(dineroRestante);
-
-        this.getVehiculos().eliminar(indice);
-
-        System.out.println("Compraste el vehículo: " + encontrado.getNombre());
-
-        if (garaje.vehiculosEnEspera() < garaje.getCapacidadMaxima()){
-            garaje.agregarVehiculo(encontrado);
-        } else {
-            garaje.getZonaEspera().agregar(encontrado);
-        }
-
-        return encontrado;
+        return resultado;
 
     }
 

@@ -49,13 +49,13 @@ public class Grafo<T> {
     public boolean hayCongestion(Coordenada a, Coordenada b){
         String origen = a.toString();
         String destino = b.toString();
+        boolean resultado = false;
+        if (adyacencias.containsKey(origen) && adyacencias.get(origen).containsKey(destino)) {
+            int peso = adyacencias.get(origen).get(destino);
+            resultado = peso > 1;
+        }
 
-        if (!adyacencias.containsKey(origen)) return false;
-        if (!adyacencias.get(origen).containsKey(destino)) return false;
-
-        int peso = adyacencias.get(origen).get(destino);
-
-        return peso > 1;
+        return resultado;
     }
 
     /**

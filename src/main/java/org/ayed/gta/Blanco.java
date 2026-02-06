@@ -4,7 +4,7 @@ public class Blanco {
 
     private int fila;
     private int columna;
-    private String nodo;   // ID del grafo, ejemplo "5,12"
+    private String nodo;
 
     /**
      * Crea un blanco en la posición dada del mapa.
