@@ -6,7 +6,6 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -134,11 +133,15 @@ public class Main extends Application {
         return new Scene(root, 650, 500);
     }
 
+    /**
+     * Abre el menu en el programa.
+     * @param stage Ventana en el que se muestra el menu
+     */
+
     private void abrirMenu(Stage stage) {
         Scene menu = crearMenu(stage);
         stage.setScene(menu);
     }
-
 
     /**
      * Metodo que solicita el nombre del jugador y muestra los vehiculos que tiene en la partida.
@@ -155,8 +158,8 @@ public class Main extends Application {
             nombreJugador = nombre;
             garaje = new Garaje();
             garaje.setCreditos(10000);
-            garaje.agregarVehiculo(new Exotico("Lambo", 1000, 50, 4));
-            garaje.agregarVehiculo(new Moto("Yamaha", 500, 30, 2));
+            garaje.agregarVehiculo(new Auto("Peugeot 208", 500, 30));
+            garaje.agregarVehiculo(new Moto("Yamaha", 300, 30, 2));
 
             abrirGaraje(stage);
         });
@@ -266,8 +269,13 @@ public class Main extends Application {
         stage.setScene(new Scene(root, 750, 520));
     }
 
+    /**
+     * Muestra un mensaje para que el jugador pueda comprar espacios en el garaje con creditos.
+     * @param stage ventana que muestra para comprar espacios
+     * @param vehiculos Lista de vehiculos que se actualiza despues de comprar un espacio
+     */
+
     private void ventanaComprarEspacio(Stage stage, ListView<String> vehiculos) {
-        // Este método es para que el jugador pueda comprar espacio en el garaje
         TextInputDialog cantidadEspaciosDialog = new TextInputDialog();
         cantidadEspaciosDialog.setTitle("Comprar Espacio");
         cantidadEspaciosDialog.setHeaderText("No tienes espacio suficiente en el garaje. ¿Cuántos espacios deseas comprar?");
@@ -275,7 +283,6 @@ public class Main extends Application {
             try {
                 int espacios = Integer.parseInt(cantidad);
                 if (espacios > 0) {
-                    // Verificar si tiene suficiente dinero para comprar los espacios
                     int costoTotal = espacios * Garaje.COSTO_POR_ESPACIO;
 
                     if (garaje.getCreditos() >= costoTotal) {
@@ -296,16 +303,26 @@ public class Main extends Application {
             }
         });
     }
+
+    /**
+     * Mueve los vehiculos de la zona de espera al garaje
+     */
     private void moverVehiculosDeEsperaAlGaraje(){
         if (garaje.getZonaEspera().tamanio() > 0) {
-            // Iteramos sobre la cola de vehículos en espera
             while (!garaje.getZonaEspera().vacio()) {
-                Vehiculo vehiculoEnEspera = garaje.getZonaEspera().eliminar();  // Eliminamos el vehículo de la cola de espera
-                garaje.agregarVehiculo(vehiculoEnEspera);  // Moverlo al garaje
+                Vehiculo vehiculoEnEspera = garaje.getZonaEspera().eliminar();
+                garaje.agregarVehiculo(vehiculoEnEspera);
             }
         }
     }
 
+    /**
+     * Permite buscar un vehículo por nombre o marca, mostrar los resultados, y luego comprar el vehículo si el jugador tiene suficiente dinero.
+     * @param stage Ventana que muestra la busqueda de vehiculos
+     * @param concesionario El concesionario es donde se muestra los vehiculos disponibles para comprar
+     * @param vehiculos La lista de vehiculos se actualizara despues de la compra del vehiculo
+     * @param dineroMisiones Label que muestra la cantidad de dinero disponible para el jugador despues de la compra.
+     */
     private void ventanaBuscarVehiculo(Stage stage, Concesionario concesionario, ListView<String> vehiculos, Label dineroMisiones){
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("Buscar Vehículo");
@@ -422,157 +439,23 @@ public class Main extends Application {
         });
     }
 
+    /**
+     * Metodo que actualiza la lista de vehiculos en el garaje.
+     * @param listView Muestra la lista de vehiculos en el garaje
+     */
+
     public void actualizarListaVehiculosEnGaraje(ListView<String> listView){
         listView.getItems().clear();
         for (int i = 0; i < garaje.getVehiculos().tamanio(); i++) {
-            listView.getItems().add(garaje.getVehiculos().dato(i).toString());  // Agregar cada vehículo
+            listView.getItems().add(garaje.getVehiculos().dato(i).toString());
         }
     }
 
-    /**
-     * Metodo que le pide al jugador el nombre, el tipo, el precio, la capacidad de nafta del vehiculo.
-     * @param stage Ventana para agregar un vehiculo
-     */
-    private void ventanaAgregarVehiculo(Stage stage) {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Agregar Vehículo");
-        dialog.setHeaderText("INGRESE LOS DATOS DEL VEHÍCULO");
 
-        DialogPane pane = dialog.getDialogPane();
-        pane.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #12001f, #050008);"
-        );
-
-        Label header = new Label("INGRESE LOS DATOS DEL VEHÍCULO");
-        header.setStyle(
-                "-fx-text-fill: #ff0055;" +
-                        "-fx-font-size: 18px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-effect: dropshadow(gaussian, #ff0055, 10, 0.2, 0, 0);"
-        );
-        dialog.setHeaderText(null);
-        pane.setHeader(header);
-
-        TextField nombreVehiculo = new TextField();
-        nombreVehiculo.setPromptText("Nombre del vehículo");
-
-        TextField tipoVehiculo = new TextField();
-        tipoVehiculo.setPromptText("Tipo (AUTO, MOTO)");
-
-        TextField precioVehiculo = new TextField();
-        precioVehiculo.setPromptText("Precio");
-
-        TextField capacidadNaftaVehiculo = new TextField();
-        capacidadNaftaVehiculo.setPromptText("Capacidad de nafta");
-
-        TextField[] campos = {
-                nombreVehiculo, tipoVehiculo, precioVehiculo, capacidadNaftaVehiculo
-        };
-
-        for (TextField tf : campos) {
-            tf.setStyle(
-                    "-fx-background-color: #081018;" +
-                            "-fx-text-fill: #00e5ff;" +
-                            "-fx-prompt-text-fill: #5fdfff;" +
-                            "-fx-background-radius: 10;" +
-                            "-fx-border-color: #ff0055;" +
-                            "-fx-border-radius: 10;"
-            );
-        }
-
-        Label lNombre = new Label("Nombre:");
-        Label lTipo = new Label("Tipo:");
-        Label lPrecio = new Label("Precio:");
-        Label lCapacidad = new Label("Capacidad de nafta:");
-
-        Label[] labels = {lNombre, lTipo, lPrecio, lCapacidad};
-
-        for (Label l : labels) {
-            l.setStyle("-fx-text-fill: #00e5ff;");
-        }
-
-        VBox vBox = new VBox(10,
-                lNombre, nombreVehiculo,
-                lTipo, tipoVehiculo,
-                lPrecio, precioVehiculo,
-                lCapacidad, capacidadNaftaVehiculo
-        );
-        vBox.setPadding(new Insets(15));
-
-        pane.setContent(vBox);
-
-        ButtonType agregarBoton = new ButtonType("AGREGAR", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelarBoton = new ButtonType("CANCELAR", ButtonBar.ButtonData.CANCEL_CLOSE);
-        pane.getButtonTypes().setAll(agregarBoton, cancelarBoton);
-
-        Button btnAgregar = (Button) pane.lookupButton(agregarBoton);
-        Button btnCancelar = (Button) pane.lookupButton(cancelarBoton);
-
-        btnAgregar.setStyle(
-                "-fx-background-color: #ff0055;" +
-                        "-fx-text-fill: black;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-effect: dropshadow(gaussian, #ff0055, 10, 0.7, 0, 0);"
-        );
-
-        btnCancelar.setStyle(
-                "-fx-background-color: #081018;" +
-                        "-fx-text-fill: #00e5ff;" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-border-color: #00e5ff;"
-        );
-        dialog.showAndWait().ifPresent(response -> {
-            if (response == agregarBoton) {
-                boolean valido = true;
-                try {
-                    String nombre = nombreVehiculo.getText();
-                    String tipo = tipoVehiculo.getText().toUpperCase();
-                    int precio = Integer.parseInt(precioVehiculo.getText());
-                    int capacidadNafta = Integer.parseInt(capacidadNaftaVehiculo.getText());
-
-                    if (dineroMision >= precio) {
-                        dineroMision -= precio;
-                        garaje.setDinero(dineroMision);
-                        Vehiculo v = null;
-
-                        switch (tipo) {
-                            case "AUTO":
-                                v = new Auto(nombre, precio, capacidadNafta);
-                                break;
-                            case "MOTO":
-                                v = new Moto(nombre, precio, capacidadNafta, 2);
-                                break;
-                            case "EXOTICO":
-                                new Alert(Alert.AlertType.ERROR,
-                                        "No se pueden comprar vehículos EXÓTICOS.\nSolo se consiguen como recompensa especial.",
-                                        ButtonType.OK).showAndWait();
-                                valido = false;
-                                break;
-                            default:
-                                valido = false;
-                        }
-
-                        if (valido) {
-                            garaje.agregarVehiculo(v);
-                            new Alert(Alert.AlertType.INFORMATION, "Vehículo agregado correctamente.", ButtonType.OK).showAndWait();
-                            abrirGaraje(stage);
-                        } else {
-                            new Alert(Alert.AlertType.ERROR, "Tipo incorrecto", ButtonType.OK).showAndWait();
-                        }
-                    } else {
-                        new Alert(Alert.AlertType.ERROR, "No tienes suficiente dinero", ButtonType.OK).showAndWait();
-                    }
-
-                } catch (NumberFormatException e) {
-                    new Alert(Alert.AlertType.ERROR, "Ingresaste datos inválidos", ButtonType.OK).showAndWait();
-                }
-            }
-        });
-    }
     /**
      Metodo que le pide al jugador que elija entre dificultad facil, moderada o dificl. Tambien puede volver al Garaje.
      * @param stage Ventana donde se muestra la dificultad de la mision para elegir
+     * @param dineroMisiones Label que muestra la cantidad de dinero disponible para el jugador.
      */
 
     private void dificultadMision(Stage stage, Label dineroMisiones) {
@@ -639,7 +522,8 @@ public class Main extends Application {
     /**
      * Metodo que inicia la partida segun la dificultad que se eligio.
      * @param stage Ventana donde se muestra el juego
-     * @param dificultad La dificultad de la mision que va a jugar.
+     * @param dificultad La dificultad de la mision que va a jugar.}
+     * @param dineroMisiones Label que muestra la cantidad de dinero disponible para el jugador.
      */
     private void iniciarJuego(Stage stage, String dificultad, Label dineroMisiones) {
         try {
@@ -760,6 +644,17 @@ public class Main extends Application {
         }
     }
 
+    /**
+     * Al finalizar la mision, si el jugador gano se le suma el dinero y los creditos, si pierde se los restan. Tambien le resta el costo de mantenimiento del garaje. Ademas si pierde y no tiene creditos, se borra la partida del jugador
+     * @param stage Ventana que muestra la pantalla que corresponder luego de terminar la mision
+     * @param dineroMisiones El label que muestra la cantidad de dinero disponible tras la mision.
+     * @param creditosMisiones El label que muestra la cantidad de creditos disponible tras la mision.
+     * @param etiquetaDia Label que muestra el dia actual del juego, se actualiza al finalizar la mision.
+     * @param gano Booleano que indica si el jugador gano o no la mision.
+     * @param recompensaDinero La cantidad de dinero que se recompensa si el jugador gana.
+     * @param recompensaCreditos La cantidad de créditos que se recompensa si el jugador gana.
+     */
+
     private void finalizarMision(Stage stage,
                                  Label dineroMisiones,
                                  Label creditosMisiones,
@@ -808,7 +703,9 @@ public class Main extends Application {
 
     }
 
-
+    /**
+     * Elimina la partida del jugador y muestra un mensaje si se borro exitosamente.
+     */
     private void borrarArchivoPartida(){
         if (nombreJugador != null && !nombreJugador.isEmpty()){
             File archivo = new File(nombreJugador + "_partida.txt");
@@ -824,7 +721,7 @@ public class Main extends Application {
     }
 
     /**
-     * Metodo que aumenta el vlor de la variable dia.
+     * Metodo que aumenta el valor de la variable dia.
      * @param etiquetaDia Etiqueta que muestra el dia actual del juego.
      */
     private void sumarDia(Label etiquetaDia){
@@ -866,7 +763,7 @@ public class Main extends Application {
 
     /**
      * Metodo que solicita el nombre del jugador y permite cargar su partida guardada desde un archivo de texto.
-     * @param stage Ventana que manda al garaje una vez cargada la aprtida
+     * @param stage Ventana que manda al garaje una vez cargada la partida
      */
     private void cargarPartida(Stage stage) {
         TextInputDialog dialog = new TextInputDialog();

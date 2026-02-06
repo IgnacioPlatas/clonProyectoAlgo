@@ -44,6 +44,19 @@ public class JugadorFX extends Pane {
     }
     private MiConsumer<Boolean> finMision;
 
+    /**
+     * Constructor de la clase JugadorFX
+     * @param mapa El mapa sobre el que se va a mover el jugador, que contiene la informacion sobre el entorno del juego.
+     * @param vehiculo El vehiculo que controla el jugador.
+     * @param mapaFX El objeto encargado de representar graficamente el mapa y las rutas en la interfaz.
+     * @param reloj El reloj del juego que gestiona el paso del tiempo durante la mision.
+     * @param garaje El garaje donde el jugador puede agregar vehiculos.
+     * @param recompensaDinero La cantidad de dinero que el jugador ganara al completar la mision.
+     * @param recompensaCreditos  La cantidad de creditos que el jugador ganara al completar la mision.
+     * @param volverAGaraje Funcion que define la accion de volver al garaje.
+     * @param volverAMenu Funcion que define la acción de volver al menu principal.
+     * @param finMision Funcion que define lo que ocurre cuando la misión ha finalizado.
+     */
     public JugadorFX(Mapa mapa, Vehiculo vehiculo, MapaFX mapaFX, RelojJuego reloj, Garaje garaje,
                      int recompensaDinero, int recompensaCreditos, Runnable volverAGaraje,
                      Runnable volverAMenu, MiConsumer<Boolean> finMision) {
@@ -78,6 +91,9 @@ public class JugadorFX extends Pane {
         setOnKeyPressed(this::mover);
     }
 
+    /**
+     * Busca la posición de la salida en el mapa, recorriendo las celdas.
+     */
     private void buscarSalida() {
         for (int f = 0; f < mapa.getFilas(); f++) {
             for (int c = 0; c < mapa.getColumnas(); c++) {
@@ -89,6 +105,10 @@ public class JugadorFX extends Pane {
         }
     }
 
+    /**
+     * Busca la posición del destino en el mapa.
+     * @return La coordenada del destino
+     */
     private Coordenada buscarDestino() {
         Coordenada destino = null;
         for (int f = 0; f < mapa.getFilas(); f++) {
@@ -101,16 +121,27 @@ public class JugadorFX extends Pane {
         return destino;
     }
 
+    /**
+     * Crea y agrega al Jugador en la interfaz grafica con el icono del vehiculo.
+     */
     private void crearJugador() {
         jugador = new Label(obtenerIconoVehiculo());
         jugador.setStyle("-fx-font-size: 28px;");
         getChildren().add(jugador);
     }
 
+    /**
+     * Obtiene el icono correspondiente al vehículo del jugador.
+     * @return El icono del vehículo del jugador.
+     */
     private String obtenerIconoVehiculo() {
         return vehiculo.getIcono();
     }
 
+    /**
+     * Crea el HUD, que muestra informacion como el nivel de nafta y el tiempo restante.
+     * @return Un contenedor VBox que contiene los elementos gráficos del HUD.
+     */
     private VBox crearHUD() {
         labelNafta = new Label();
         labelTiempo = new Label();
@@ -128,16 +159,27 @@ public class JugadorFX extends Pane {
         return indicadores;
     }
 
+    /**
+     * Actualiza los valores mostrados en el HUD, como la nafta y el tiempo en el reloj.
+     */
     private void actualizarHUD() {
         labelNafta.setText("⛽ Nafta: " + vehiculo.getNivelNafta() + "/" + vehiculo.getCapacidadNafta());
         labelTiempo.setText("⏱ Tiempo: " + (int) reloj.getMinutos() + "/" + (int) reloj.getLimiteTiempo());
     }
 
+    /**
+     * Dibuja al jugador en la interfaz gráfica en la posición correspondiente.
+     */
     private void dibujarJugador() {
         jugador.setLayoutX(columna * TAM + 5);
         jugador.setLayoutY(fila * TAM + 5);
     }
 
+    /**
+     * Mueve al jugador en la dirección indicada por la tecla presionada.
+     * Aca por cada movimiento el jugador consume nafta, avanza el tiempo y se actualiza la posicion dle jugador.
+     * @param e Evento que presionada la tecla determina la dirección en la que se mueve el jugador.
+     */
     private void mover(KeyEvent e) {
         if (!terminado) {
             int nuevaFila = fila;
@@ -206,6 +248,9 @@ public class JugadorFX extends Pane {
         }
     }
 
+    /**
+     * Metodo que le da al jugador una recompensa extra. Esta puede ser creditos o un vehiculo exotico.
+     */
     private void darRecompensaRosa() {
         int chance = (int) (Math.random() * 100);
         if (chance < 85) {
@@ -219,6 +264,10 @@ public class JugadorFX extends Pane {
         }
     }
 
+    /**
+     * Crea un vehículo exótico aleatorio.
+     * @return Un vehiculo exotico
+     */
     private Vehiculo crearExoticoAleatorio() {
         int r = (int)(Math.random() * 3);
         Vehiculo exotico;
@@ -230,9 +279,21 @@ public class JugadorFX extends Pane {
         return exotico;
     }
 
+    /**
+     * Obtiene la etiqueta que muestra el nivel de nafta del jugador.
+     * @return La etiqueta label que muestra el nivel de nafta del jugador.
+     */
     public Label getLabelNafta() { return labelNafta; }
+
+    /**
+     * Obtiene la etiqueta que muestra el tiempo restante
+     * @return La etiqueta label que muestra el tiempo restante en la misión.
+     */
     public Label getLabelTiempo() { return labelTiempo; }
 
+    /**
+     * Finaliza el juego cuando el jugador llega al destino y le muestra un mensaje con lo que gano.
+     */
     private void terminarJuego() {
         terminado = true;
 
@@ -253,6 +314,10 @@ public class JugadorFX extends Pane {
         alert.showAndWait();
     }
 
+    /**
+     * Finaliza el juego cuando el jugador pierde.
+     * @param mensaje El mensaje que se mostrará en la alerta para indicar que el jugador perdió.
+     */
     private void perderJuego(String mensaje) {
         terminado = true;
         finMision.accept(false);
@@ -263,6 +328,12 @@ public class JugadorFX extends Pane {
         alert.showAndWait();
     }
 
+    /**
+     * Verifica si el jugador puede moverse a la posición en el mapa.
+     * @param f La fila a la que se desea mover el jugador.
+     * @param c La columna a la que se desea mover el jugador.
+     * @return True si el jugador puede moverse a la celda indicada, sino false.
+     */
     private boolean puedeMoverse ( int f, int c){
         boolean sePuede = true;
         if (f < 0 || f >= mapa.getFilas() || c < 0 || c >= mapa.getColumnas()) {
